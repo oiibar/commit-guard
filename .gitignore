@@ -1,5 +1,21 @@
-/ignore_docs
+# Python
+.venv/
+venv/
+*.pyc
+
+# Secrets
 .env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Extension (Node)
+node_modules/
+dist/
 
 # ML
 src/ml/data/
