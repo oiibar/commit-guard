@@ -1,0 +1,27 @@
+# Single source of experiment settings (record the real values after installing)
+seeds: [54, 67, 20, 89, 44]
+data:
+  cvefixes: "v1.0.8"          # Zenodo release used
+  languages: ["Python"]
+  max_changed_lines: 500
+  dataset_version: "v1"
+semgrep:
+  version: "x.y.z"            # output of `semgrep --version`
+  rules: "semgrep-rules/python"
+  rules_commit: "<git sha>"   # `git -C semgrep-rules rev-parse HEAD`
+  timeout_s: 30
+labelling:
+  window: 0                   # extra lines around the alert counted as overlap
+  use_insertion_points: true  # count pure-insertion fixes as changed lines
+split:
+  type: "project"
+  ratios: [0.70, 0.15, 0.15]
+  seed: 20
+b3:
+  max_recall_drop_on_val: 0.05
+model:
+  name: "microsoft/codebert-base"
+  max_len: 512
+  lr: 2.0e-5
+  epochs: 4
+  batch_size: 16

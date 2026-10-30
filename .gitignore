@@ -1,23 +1,12 @@
-# Python
-.venv/
-venv/
-*.pyc
-
-# Secrets
+/ignore_docs
 .env
-.env.*
-!.env.example
-
-# Editors and OS
-.vscode/
-.idea/
-.DS_Store
-
-# Extension (Node)
-node_modules/
-dist/
 
 # ML
-src/ml/data/
+# raw / processed datasets are large and not committed (code in src/ml/data/ is)
+/data/
+src/ml/data/*.parquet
+src/ml/data/*.db
+__pycache__/
+semgrep-rules/
 src/ml/__pycache__/
 src/ml/.ipynb_checkpoints/
