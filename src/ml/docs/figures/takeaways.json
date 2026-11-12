@@ -1,0 +1,18 @@
+{
+  "01_table_sizes.png": "The database has 51,342 changed files in 12,107 commits. The method table is the largest (277,948 rows), the CWE list the smallest.",
+  "02_missing_values.png": "About 18% of changed files have no 'before' code (new files) and cannot be labeled. Empty diffs (0.0%) and empty messages (0.0%) are rare.",
+  "03_language_counts.png": "A few languages dominate: PHP (12,464), C (6,220), unknown (4,126) files. Most of the 32 languages have only a handful of files.",
+  "04_commits_per_year_by_language.png": "Most fixing commits are recent: 72% are from 2018 or later, with a peak in 2022, so the data mostly reflects modern code.",
+  "05_top_repositories.png": "torvalds/linux alone has 10% of all commits and the top 20 projects have 29%. A few projects dominate, so a project-based split must keep each project in one set.",
+  "06_files_per_commit.png": "Half of all commits change 2 file(s) or fewer, but the tail is long: 1.3% touch more than 30 files and will be dropped as mass changes.",
+  "07_diff_and_file_size.png": "Both sizes are strongly right-skewed. The median fix changes 9 lines, the mean 68; the median file has 148 lines, the mean 745. A few very large files pull the mean up.",
+  "08_size_vs_diff_regression.png": "Bigger files get bigger fixes, but only weakly: slope 0.10, R² 0.02, so file size explains about 2% of diff size. 267 files changed far more than their size predicts and are flagged as refactor-like.",
+  "09_cwe_types_and_language_heatmap.png": "The most common weakness is CWE-79 (1,650 commits). Weakness types follow the language: memory-safety CWEs cluster in C/C++, injection and XSS in web languages.",
+  "10_correlation_heatmaps.png": "Apart from columns that are built from each other (diff_lines = added + deleted; code_bytes ~ code_lines), correlations are weak. File size and diff size have Spearman -0.19 and Pearson 0.18, so size alone predicts little.",
+  "11_cleaning_impact.png": "Of 51,342 raw files, 11,284 remain (22%). The biggest single cut is 'F1_modify', which removed 13,703 rows.",
+  "12_jaccard_similarity.png": "Random file pairs almost never exceed Jaccard 0.26 (99th percentile), while 2,304 candidate pairs are above 0.9. Those are near-copies of the same file and were removed.",
+  "13_final_dataset.png": "After cleaning, the biggest project (xwiki/xwiki-platform) still holds 2% of commits and the top 20 hold 19%, so the project-based split must keep whole projects in one set.",
+  "14_pca_commit_messages.png": "Commit messages are very diverse: PC1 explains only 1.2% of the variance and all 50 components explain only 24%. Languages overlap heavily in PC1-PC2, so the message alone says little about the language.",
+  "15_tsne_commit_messages.png": "Messages form many small tight islands (repeated template messages) inside a mixed cloud. Languages separate only partly: 39% of a message's 10 nearest neighbours share its language versus 27% by chance; PHP is the most distinct (56%).",
+  "16_dbscan_vs_jaccard.png": "DBSCAN (cosine eps 0.1) finds 98% of the pairs the Jaccard > 0.9 rule removed, so almost nothing the rule dropped is a false alarm. DBSCAN also groups 1.9x as many pairs (precision 51%), so it is the looser criterion and Jaccard 0.9 is the conservative choice."
+}
