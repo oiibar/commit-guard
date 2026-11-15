@@ -1,0 +1,84 @@
+seeds: [54, 67, 20, 89, 44]
+
+semgrep:
+  version: "1.183.0" 
+  rules_commit: "<git sha>" 
+  timeout_s: 30
+
+data:
+  cvefixes: "v1.0.8"
+  dataset_version: "v1"
+  zenodo_record: 13118970
+  zip_name: "CVEfixes_v1.0.8.zip"
+  zip_md5: "4586a358977acfa4c60b1a2cdd096221"
+  min_free_disk_gb: 45
+  license: "CC BY 4.0"
+  citation: "Bhandari, Naseer, Moonen. CVEfixes: Automated Collection of Vulnerabilities and Their Fixes from Open-Source Software. PROMISE 2021. DOI 10.1145/3475960.3475985. Dataset DOI 10.5281/zenodo.4476563"
+  expected_file_change_rows_approx: 51342
+  local_extracted_dir: "../../data/CVEfixes_v1.0.8"
+
+paths:
+  raw: "data/raw"
+  interim: "data/interim"
+  processed: "data/processed"
+  figures: "docs/figures"
+  reports: "docs/reports"
+  db_file: "data/raw/CVEfixes.db"
+
+split:
+  type: "project"
+  ratios: [0.70, 0.15, 0.15]
+  seed: 20
+
+filters:
+  change_type: "ModificationType.MODIFY"
+  max_file_bytes: 1048576
+  max_files_per_commit: 30
+  semgrep_languages: ["Python", "JavaScript", "TypeScript", "Java", "PHP", "Go", "C", "C++", "C#", "Ruby", "Kotlin", "Scala", "Rust", "Swift"]
+  candidate_languages: ["Python", "JavaScript", "TypeScript", "Java", "PHP", "Go"]
+  chosen_languages: ["PHP", "Python", "JavaScript", "TypeScript", "Java"]
+  vendored_patterns: [".min.js", "node_modules/", "vendor/", "third_party/"]
+  project_share_cap: 0.10
+  apply_project_cap: false
+
+cleaning:
+  jaccard_threshold: 0.90
+  bruteforce_max_group: 300
+  minhash_num_perm: 128
+  fork_rule: "most_stars_then_alphabetical"
+  random_pairs_for_histogram: 20000 
+
+decisions:
+  confirmed_by: "Aibar Tolegenov (ML engineer, team SE-2423)"
+  date: "2026-11-04"
+  languages: "PHP, Python, JavaScript/TypeScript, Java (recommended set; C/C++ excluded: weak Semgrep C rules)"
+  near_duplicates: "strict rule kept: token-set Jaccard > 0.9 within a language, also across commits of the same repository (97% of removed near-copies are successive fixes of one file)"
+  fork_rule: "most GitHub stars, tie -> alphabetical url (4 hashes affected)"
+  project_cap: "10% cap not applied: no project exceeds it after filtering"
+  gitignore: "root /data/ (manually extracted 51.8 GB SQL dump) added to .gitignore"
+  figure_09: "raw-data rows 'unknown'/'Markdown' and NVD pseudo-CWEs hidden in the CWE charts"
+
+eda:
+  dpi: 150
+  top_n_languages: 5
+  top_n_repos: 20
+  top_n_cwes: 20
+  heatmap_cwes: 10
+  iqr_multiplier: 1.5
+  residual_zscore_flag: 3.0  
+  text_sample_size: 5000     
+  tsne_max_points: 3000
+  tsne_perplexity: 30
+  pca_components: 50
+  tfidf_max_features: 20000
+  dbscan_eps: 0.10         
+  dbscan_min_samples: 2
+  dbscan_sample_per_language: 1500
+
+model:
+  name: "microsoft/codebert-base"
+  max_len: 512
+  lr: 2.0e-5
+  epochs: 4
+  batch_size: 16
+  threshold: 0.5
