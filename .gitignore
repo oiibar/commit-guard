@@ -1,7 +1,12 @@
 /ignore_docs
 .env
+/data/
 
-# ML
-src/ml/data/
+src/ml/data/raw/
+src/ml/data/interim/
+src/ml/data/processed/
 src/ml/__pycache__/
+src/ml/**/__pycache__/
 src/ml/.ipynb_checkpoints/
+src/ml/**/.ipynb_checkpoints/
+src/ml/.pytest_cache/
