@@ -24,6 +24,7 @@ paths:
   figures: "docs/figures"
   reports: "docs/reports"
   db_file: "data/raw/CVEfixes.db"
+  results: "results"
 
 split:
   type: "project"
@@ -96,6 +97,11 @@ eda:
   dbscan_eps: 0.10         
   dbscan_min_samples: 2
   dbscan_sample_per_language: 1500
+
+baselines:
+  test_pat: '(^|/)(tests?|__tests__|spec|specs|testing|e2e)(/|$)|(^|/)(test_[^/]*|[^/]*_test\.[a-z]+|[^/]*\.(test|spec)\.[jt]sx?|[^/]*Test\.java)$'
+  results_file: "baselines_b1_b2.json"
+  sample_seed: 20
 
 model:
   name: "microsoft/codebert-base"

@@ -5,6 +5,7 @@
 src/ml/data/raw/
 src/ml/data/interim/
 src/ml/data/processed/
+src/ml/results/
 src/ml/__pycache__/
 src/ml/**/__pycache__/
 src/ml/.ipynb_checkpoints/
