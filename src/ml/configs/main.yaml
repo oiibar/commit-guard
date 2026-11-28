@@ -2,7 +2,7 @@ seeds: [54, 67, 20, 89, 44]
 
 semgrep:
   version: "1.183.0" 
-  rules_commit: "<git sha>" 
+  rules_commit: "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2" 
   timeout_s: 30
 
 data:
