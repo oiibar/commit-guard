@@ -18,5 +18,7 @@
   "17_label_distribution_by_language.png": "Of 25,297 alerts, 7.0% are TP, 89.7% FP and 3.4% AMBIGUOUS; JavaScript has the most alerts (10,837).",
   "18_top20_rules_by_alerts.png": "The top 20 rules produce 79.9% of all alerts; the largest, javascript.jquery.security.audit.jquery-insecure-selector, raises 4,009 (1.4% TP).",
   "19_token_lengths.png": "Before clipping, 93.3% of inputs in the longest variant exceed 512 tokens; after per-part budgets at most 0.0% (V0) still do.",
-  "20_pr_baselines.png": "On test, B1 sits at recall 1.000 / precision 0.057 and B2 at 1.000 / 0.058: the test-file rule barely moves the operating point."
+  "20_pr_baselines.png": "On test, B1 sits at recall 1.000 / precision 0.057 and B2 at 1.000 / 0.058: the test-file rule barely moves the operating point.",
+  "21_b3_feature_importance.png": "In B3-A, overlaps_change carries 78% of the gain (it is the label rule); in B3-M the top feature, code_lines, carries 41%.",
+  "22_pr_b3.png": "On test, B3-M keeps recall 0.985 at precision 0.106, against B1's 0.057; B3-A is a perfect step because it reads the label rule."
 }
