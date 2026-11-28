@@ -1,4 +1,4 @@
-"""Generate docs/reports/labeling_report.md and figures 17-18 from the labeling outputs (no hand-typed numbers)."""
+"""Generate docs/06_ml/02_labeling/labeling_report.md and figures 17-18 from the labeling outputs (no hand-typed numbers)."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +24,7 @@ LABELS = ["TP", "FP", "AMBIGUOUS"]
 COLORS = {"TP": "#2a78d6", "FP": "#eb6834", "AMBIGUOUS": "#1baf7a"}  # categorical slots 1-3, fixed order
 INK, MUTED, GRID = "#0b0b0b", "#898781", "#e1e0d9"
 FIG17, FIG18 = "17_label_distribution_by_language.png", "18_top20_rules_by_alerts.png"
+PHASE = "02_labeling"
 CEILING_SENTENCE = "All recall figures in this thesis are measured among alerts raised by Semgrep."
 # Fill these in; a paragraph is rendered only if non-empty.
 ANALYSIS = {
@@ -90,7 +91,7 @@ def figures(alerts: pd.DataFrame, cfg: dict) -> None:
     top = ct.index[0]
     utils.save_figure(fig, FIG17, f"Of {int(tot.sum()):,} alerts, {tot['TP'] / tot.sum():.1%} are TP, "
                       f"{tot['FP'] / tot.sum():.1%} FP and {tot['AMBIGUOUS'] / tot.sum():.1%} AMBIGUOUS; "
-                      f"{top} has the most alerts ({int(ct.loc[top].sum()):,}).", cfg)
+                      f"{top} has the most alerts ({int(ct.loc[top].sum()):,}).", cfg, phase=PHASE)
     plt.close(fig)
 
     rc = alerts.groupby(["rule_id", "label"]).size().unstack(fill_value=0).reindex(columns=LABELS, fill_value=0)
@@ -109,14 +110,14 @@ def figures(alerts: pd.DataFrame, cfg: dict) -> None:
     best = rc.sum(axis=1).idxmax()
     share = rc.sum(axis=1).sum() / len(alerts)
     utils.save_figure(fig, FIG18, f"The top 20 rules produce {share:.1%} of all alerts; the largest, {best}, "
-                      f"raises {int(rc.loc[best].sum()):,} ({rc.loc[best, 'TP'] / rc.loc[best].sum():.1%} TP).", cfg)
+                      f"raises {int(rc.loc[best].sum()):,} ({rc.loc[best, 'TP'] / rc.loc[best].sum():.1%} TP).", cfg, phase=PHASE)
     plt.close(fig)
 
 
 # ---------- sections ----------
 def sec_setup(cfg, manifest, setup_doc) -> str:
     m = re.search(r"## Flags that matter\n(.*?)(?=\n## |\Z)", setup_doc, re.S)
-    flags = m[1].strip() if m else "(see src/ml/docs/semgrep_setup.md)"
+    flags = m[1].strip() if m else "(see docs/06_ml/02_labeling/semgrep_setup.md)"
     rows = [[k, v["files"], v["rules"]] for k, v in manifest["folders"].items()]
     return f"""## 1. Setup
 
@@ -126,7 +127,7 @@ def sec_setup(cfg, manifest, setup_doc) -> str:
 
 {table(['language', 'rule files', 'rules'], rows)}
 
-Flags and platform notes (from `src/ml/docs/semgrep_setup.md`):
+Flags and platform notes (from `docs/06_ml/02_labeling/semgrep_setup.md`):
 
 {flags}
 
@@ -301,14 +302,14 @@ def main(argv=None, interim: Path | None = None, docs: Path | None = None) -> No
     argparse.ArgumentParser(description=__doc__).parse_args(argv)
     cfg = utils.load_config()
     interim = interim or utils.data_dir("interim", cfg)
-    docs = docs or utils.docs_dir()
+    docs = docs or utils.docs_dir(PHASE)
     rd = lambda n: json.loads((interim / n).read_text(encoding="utf-8"))
     stats, acc, manifest = rd("labeling_stats.json"), rd("scan_accounting.json"), rd("semgrep_rules_manifest.json")
     errs = pd.read_csv(interim / "semgrep_errors.csv")
     alerts = pd.read_parquet(interim / "alerts_labeled.parquet")
     files = pd.read_parquet(interim / "files_clean.parquet", columns=["programming_language", "code_before"])
     loc = files.code_before.fillna("").map(lambda s: s.count("\n") + 1 if s else 0).groupby(files.programming_language).sum()
-    setup_doc = (ML_ROOT / "docs" / "semgrep_setup.md").read_text(encoding="utf-8")
+    setup_doc = (docs / "semgrep_setup.md").read_text(encoding="utf-8")
     sc = rd("audit_scores.json") if (interim / "audit_scores.json").exists() else None
     ap = docs / "label_audit.csv"
     audit = pd.read_csv(ap, dtype=str, keep_default_na=False) if ap.exists() else None
@@ -318,8 +319,7 @@ def main(argv=None, interim: Path | None = None, docs: Path | None = None) -> No
              sec_setup(cfg, manifest, setup_doc), sec_funnel(acc, errs, cfg, alerts, loc), sec_labels(stats),
              sec_ceiling(stats), sec_audit(sc), sec_threats(stats, acc), REPRODUCE,
              sec_acceptance(acc, len(files), alerts, audit)]
-    out = docs / "reports" / "labeling_report.md"
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out = docs / "labeling_report.md"
     out.write_text("\n".join(parts), encoding="utf-8", newline="\n")
     log(f"wrote {out}")
 

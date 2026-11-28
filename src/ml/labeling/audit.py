@@ -220,7 +220,7 @@ def main(argv=None, interim: Path | None = None, docs: Path | None = None) -> No
     args = ap.parse_args(argv)
     cfg = utils.load_config()
     interim = interim or utils.data_dir("interim", cfg)
-    docs = docs or utils.docs_dir()
+    docs = docs or utils.docs_dir("02_labeling")
     if args.cmd == "sample":
         cmd_sample(cfg, interim, docs)
     elif args.cmd == "merge-llm":

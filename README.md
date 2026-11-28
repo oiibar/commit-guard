@@ -555,7 +555,7 @@ Dependencies: data preparation starts after research and requirements; ML develo
 ```
 commit-guard/
 ├── README.md                     # Project overview (this file)
-├── docs/                         # All documentation, see docs/README.md
+├── docs/                         # All documentation
 │   ├── 01_project/               # Project description, grading criteria
 │   ├── 02_thesis/                # Thesis draft, presentation, thesis figures
 │   ├── 03_literature/            # Literature review and cited papers
