@@ -1,0 +1,13 @@
+{
+  "version": "labels_v1",
+  "frozen": "2026-11-28",
+  "semgrep_version": "1.183.0",
+  "rules_commit": "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2",
+  "sha256": {
+    "data/interim/alerts_labeled.parquet": "75efaa6e7e353adadf9857c48848854227c3ab518dcc2816bec88427bde59d73",
+    "data/interim/alerts_dropped.csv": "683e3af64259f74bb46f900c1bd5ecd947a4e2a7c99fdc5ba1b7129a6f86840c",
+    "data/interim/labeling_stats.json": "eb4469dfc51f20c82c18866e67958fb7748ff768ee626b495fcd222c584b2f7e",
+    "data/interim/audit_scores.json": "24d6a20b7fbff2a83392c174d8627f70fca29b5018c07e38ff796f2a18ed04b2",
+    "docs/label_audit.csv": "ff929ea70a461f7a1f554199843217cc1e2d3c96ba3e66b1f4f280785cdd3a64"
+  }
+}
