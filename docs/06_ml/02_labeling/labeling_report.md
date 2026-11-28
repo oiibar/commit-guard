@@ -87,9 +87,9 @@ Dropped before labeling: 1642 of 26939 raw alerts touch a line longer than 1000 
 
 Training use: AMBIGUOUS alerts are kept in the table but excluded from training and evaluation; the binary target is TP vs FP.
 
-![Label distribution by language](../figures/17_label_distribution_by_language.png)
+![Label distribution by language](figures/17_label_distribution_by_language.png)
 
-![Top 20 rules by alert count](../figures/18_top20_rules_by_alerts.png)
+![Top 20 rules by alert count](figures/18_top20_rules_by_alerts.png)
 
 TP alerts are rare, about one in fifteen once minified lines are removed, so the classifier faces a strong class imbalance and should be judged with precision/recall and PR-AUC rather than accuracy. Before the long-line filter, three minified files alone produced roughly 1,500 TP alerts, almost half of all TPs; dropping alerts on lines over 1000 characters removes that artefact while losing only 31 FPs.
 

@@ -13,5 +13,5 @@ The diagrams are written using Mermaid and are used to visualize system componen
 <img src="chrome-extension-architecture.png" width="600" height="700" alt="">
 
 # Browser Extension Sequence
-<img src="chrome-extension-sequence.png " width="800" height="400" alt="">
+<img src="chrome-extension-sequence.png" width="800" height="400" alt="">
 

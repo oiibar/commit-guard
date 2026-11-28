@@ -1,0 +1,187 @@
+{
+  "seed": 20,
+  "H1": {
+    "chi2": 65.57444876369894,
+    "df": 4,
+    "p": 1.9473404721633906e-13,
+    "cramers_v": 0.07179424431689077,
+    "n": 12722,
+    "per_language": [
+      {
+        "language": "PHP",
+        "files": 5439,
+        "removed": 686,
+        "share": 0.12612612612612611,
+        "ci95": [
+          0.11756603122326081,
+          0.1352139872141671
+        ],
+        "std_residual_removed": 2.8722108809943454
+      },
+      {
+        "language": "Python",
+        "files": 2212,
+        "removed": 267,
+        "share": 0.12070524412296564,
+        "ci95": [
+          0.10778198385715172,
+          0.1349436694566953
+        ],
+        "std_residual_removed": 1.0733445336142755
+      },
+      {
+        "language": "JavaScript",
+        "files": 2092,
+        "removed": 270,
+        "share": 0.12906309751434034,
+        "ci95": [
+          0.11537297369089491,
+          0.14411304853521226
+        ],
+        "std_residual_removed": 2.1808593807301597
+      },
+      {
+        "language": "Java",
+        "files": 1516,
+        "removed": 109,
+        "share": 0.07189973614775726,
+        "ci95": [
+          0.0599495413183104,
+          0.0860140906812348
+        ],
+        "std_residual_removed": -4.763609903580304
+      },
+      {
+        "language": "TypeScript",
+        "files": 1463,
+        "removed": 106,
+        "share": 0.07245386192754613,
+        "ci95": [
+          0.06025971644240777,
+          0.08688746018525265
+        ],
+        "std_residual_removed": -4.616558387094853
+      }
+    ]
+  },
+  "H2": {
+    "n_commits": 4707,
+    "k": 10,
+    "n_perm": 1000,
+    "all_neighbours:language": {
+      "observed": 0.42583386445719146,
+      "null_mean": 0.2775263224984067,
+      "null_sd": 0.00337407366330518,
+      "difference": 0.14830754195878476,
+      "diff_ci95": [
+        0.13965925217760777,
+        0.1564895049925642
+      ],
+      "p_perm": 0.000999000999000999,
+      "z": 43.95503974074634,
+      "lift": 1.5343909025409155
+    },
+    "all_neighbours:cwe_top10": {
+      "observed": 0.4177182919056724,
+      "null_mean": 0.2358377735287869,
+      "null_sd": 0.00308489908833679,
+      "difference": 0.18188051837688549,
+      "diff_ci95": [
+        0.17330977267898875,
+        0.18999715317612073
+      ],
+      "p_perm": 0.000999000999000999,
+      "z": 58.95833645402825,
+      "lift": 1.7712102928019067
+    },
+    "cross_project_only:language": {
+      "observed": 0.37072183947582293,
+      "null_mean": 0.27330752492909915,
+      "null_sd": 0.0037524662523068016,
+      "difference": 0.09741431454672378,
+      "diff_ci95": [
+        0.08963027709490429,
+        0.10578891957604519
+      ],
+      "p_perm": 0.000999000999000999,
+      "z": 25.96007745221933,
+      "lift": 1.3564274879441933
+    },
+    "cross_project_only:cwe_top10": {
+      "observed": 0.3860130639608014,
+      "null_mean": 0.23117887366333828,
+      "null_sd": 0.003598814242997228,
+      "difference": 0.1548341902974631,
+      "diff_ci95": [
+        0.1463682488256261,
+        0.16296900555066585
+      ],
+      "p_perm": 0.000999000999000999,
+      "z": 43.02366830929049,
+      "lift": 1.6697592554367464
+    }
+  },
+  "H3": {
+    "content_analysis": {
+      "n_coded": 100,
+      "category_counts": {
+        "EXPLICIT": 47,
+        "IMPLIED": 35,
+        "GENERIC": 14,
+        "UNRELATED": 4
+      },
+      "category_by_language": {
+        "Java": {
+          "EXPLICIT": 5,
+          "GENERIC": 6,
+          "IMPLIED": 9,
+          "UNRELATED": 0
+        },
+        "JavaScript": {
+          "EXPLICIT": 12,
+          "GENERIC": 2,
+          "IMPLIED": 6,
+          "UNRELATED": 0
+        },
+        "PHP": {
+          "EXPLICIT": 10,
+          "GENERIC": 2,
+          "IMPLIED": 7,
+          "UNRELATED": 1
+        },
+        "Python": {
+          "EXPLICIT": 9,
+          "GENERIC": 3,
+          "IMPLIED": 7,
+          "UNRELATED": 1
+        },
+        "TypeScript": {
+          "EXPLICIT": 11,
+          "GENERIC": 1,
+          "IMPLIED": 6,
+          "UNRELATED": 2
+        }
+      },
+      "rule_vs_manual_kappa": 0.35524126455906824,
+      "rule_vs_manual_agreement": 0.69,
+      "rule_precision": 0.9811320754716981,
+      "rule_recall": 0.6341463414634146
+    },
+    "h3_full_set": {
+      "chi2": 63.13097772091782,
+      "df": 4,
+      "p": 6.36854132621132e-13,
+      "cramers_v": 0.11581082583546377,
+      "n": 4707,
+      "share_security_explicit": {
+        "PHP": 0.6078140454995055,
+        "Python": 0.5034246575342466,
+        "JavaScript": 0.5754824063564131,
+        "Java": 0.5251509054325956,
+        "TypeScript": 0.42923433874709976
+      },
+      "overall_share": 0.5572551519014234
+    }
+  },
+  "commits_with_message": 4707
+}
