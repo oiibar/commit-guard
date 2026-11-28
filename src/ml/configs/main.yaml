@@ -29,6 +29,28 @@ split:
   type: "project"
   ratios: [0.70, 0.15, 0.15]
   seed: 20
+  seed_tries: 20
+  size_tol: 0.02
+  tp_share_tol: 0.02
+  time_test_share: 0.15
+
+context:
+  window: 15
+  max_func_lines: 60
+  long_func_window: 25
+  snippet_pad: 3
+
+inputs:
+  variants: ["V0", "V1", "V2", "V3"]
+  headline: "V3"
+  budgets: {meta: 48, alert: 64, func: 190, diff: 130, msg: 50}
+  clipped_parts: ["msg", "diff", "func"]
+  safety: 4
+  mask_pad: 10
+  probe_seed: 20
+  probe_leak_ratio: 1.5
+  hist_cap: 2048
+  template_ext: [".jsp", ".jspf", ".tag", ".vue", ".html", ".htm", ".ejs"]
 
 filters:
   change_type: "ModificationType.MODIFY"

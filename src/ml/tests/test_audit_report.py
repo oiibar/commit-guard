@@ -22,6 +22,7 @@ DIFF = "@@ -3,2 +3,1 @@\n a\n-b\n@@ -40,2 +39,3 @@\n x\n+y\n z\n"
 def make_fixture(root: Path, n_per_label: int = 60) -> tuple[Path, Path]:
     interim, docs = root / "interim", root / "docs"
     interim.mkdir(); docs.mkdir()
+    (docs / "semgrep_setup.md").write_text("## Flags that matter\n--x\n", encoding="utf-8")
     rows, files = [], []
     for i in range(2 * n_per_label):
         lang = ["python", "php", "java"][i % 3]
@@ -127,10 +128,10 @@ def test_score_waits_then_scores_and_report(tmp_path, monkeypatch):
         audit.main(["score"], interim=interim, docs=docs)
 
     report.main([], interim=interim, docs=docs)
-    md = (docs / "reports" / "labeling_report.md").read_text(encoding="utf-8")
+    md = (docs / "labeling_report.md").read_text(encoding="utf-8")
     assert "Pending: waiting for rater judgments in docs/label_audit.csv." in md
     assert report.CEILING_SENTENCE in md and "❌ 100-alert audit" in md and "✅ Pipeline" in md
-    assert (tmp_path / "figs" / "figures" / report.FIG17).exists()
+    assert (tmp_path / "figs" / "02_labeling" / "figures" / report.FIG17).exists()
 
     a = pd.read_csv(docs / "label_audit.csv", dtype=str, keep_default_na=False)
     a["rater_judgment"] = ["wrong"] * 10 + ["correct"] * 90
@@ -145,6 +146,6 @@ def test_score_waits_then_scores_and_report(tmp_path, monkeypatch):
     assert not sc["flag_high_error"]
 
     report.main([], interim=interim, docs=docs)
-    md = (docs / "reports" / "labeling_report.md").read_text(encoding="utf-8")
+    md = (docs / "labeling_report.md").read_text(encoding="utf-8")
     assert "Of 100 audited labels, 10 were judged wrong (10.0%, 95% CI 5.5%-17.4%)." in md
     assert "✅ 100-alert audit" in md

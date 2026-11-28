@@ -10,6 +10,7 @@ import yaml
 
 ML_ROOT: Path = Path(__file__).resolve().parent
 DEFAULT_CONFIG_PATH: Path = ML_ROOT / "configs" / "main.yaml"
+DOCS_ROOT: Path = ML_ROOT.parents[1] / "docs" / "06_ml"
 
 
 def set_seed(seed: int) -> None:
@@ -50,14 +51,15 @@ def data_dir(kind: str, cfg: dict[str, Any] | None = None) -> Path:
     return p
 
 
-def save_figure(fig: Any, name: str, takeaway: str, cfg: dict[str, Any] | None = None) -> Path:
+def save_figure(fig: Any, name: str, takeaway: str, cfg: dict[str, Any] | None = None, *, phase: str) -> Path:
     import json
 
     dpi = int((cfg or {}).get("eda", {}).get("dpi", 150))
-    fig_dir = docs_dir("figures")
+    fig_dir = docs_dir(phase) / "figures"
+    fig_dir.mkdir(parents=True, exist_ok=True)
     out = fig_dir / name
     fig.savefig(out, dpi=dpi, bbox_inches="tight")
-    tk_path = fig_dir / "takeaways.json"
+    tk_path = docs_dir() / "figures_takeaways.json"
     takeaways: dict[str, str] = {}
     if tk_path.exists():
         takeaways = json.loads(tk_path.read_text(encoding="utf-8"))
@@ -69,6 +71,6 @@ def save_figure(fig: Any, name: str, takeaway: str, cfg: dict[str, Any] | None =
 
 
 def docs_dir(sub: str = "") -> Path:
-    p = ML_ROOT / "docs" / sub if sub else ML_ROOT / "docs"
+    p = DOCS_ROOT / sub
     p.mkdir(parents=True, exist_ok=True)
     return p
