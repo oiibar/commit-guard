@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-for p in (ML_ROOT, ML_ROOT / "baselines"):
+for p in (ML_ROOT, ML_ROOT / "baselines", ML_ROOT / "features"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -67,3 +67,16 @@ def test_score_is_identical_over_seeds(real):
     assert runs[0] == runs[1]
     assert set(runs[0]) == {"B1", "B2"} and set(runs[0]["B2"]) == {"val", "test"}
     assert np.isclose(runs[0]["B1"]["test"]["recall"], 1.0)
+
+
+def test_b4_keeps_alerts_on_deleted_lines():
+    df = pd.DataFrame({"diff": ["@@ -1,3 +1,3 @@\n a\n-b\n+B\n c"] * 3, "start_line": [2, 1, 3], "end_line": [2, 1, 4]})
+    assert rules.b4(df).tolist() == [1, 0, 0]
+
+
+def test_b4_on_real_rows_matches_the_label_rule(real):
+    import handmade
+
+    d = handmade.load(utils.data_dir("interim"), utils.data_dir("processed"), ("val",))
+    m = evaluate(d.y, rules.b4(d))
+    assert m["recall"] == 1.0

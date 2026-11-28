@@ -103,6 +103,30 @@ baselines:
   results_file: "baselines_b1_b2.json"
   sample_seed: 20
 
+b3:
+  results_file: "b3.json"
+  tuning_file: "b3_tuning.csv"
+  n_trials: 30
+  tune_seed: 20
+  cv_folds: 5
+  te_smoothing: 20
+  min_recall: 0.97
+  n_estimators: 600
+  early_stopping: 30
+  space:
+    max_depth: [2, 8]
+    learning_rate: [0.03, 0.1]
+    min_child_weight: [1, 5]
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+  code_words: ["eval", "exec", "query", "input"]
+  msg_words: ["fix", "security", "vulnerab", "cve", "overflow", "injection", "saniti", "xss"]
+  ablation_drop: ["code_lines", "rel_pos"]
+  params:
+    M: {max_depth: 3, learning_rate: 0.073238, min_child_weight: 3, subsample: 0.820419, colsample_bytree: 0.653625}
+    A: {max_depth: 8, learning_rate: 0.06228, min_child_weight: 2, subsample: 0.648688, colsample_bytree: 0.809043}
+  params_note: "Both settings use the top val trial. M: the first search put the best trial at max_depth 3, the lower edge, so the range was widened once to 2-8 and re-run; the new best (depth 3) is inside it. A: best trial at the max_depth edge, but A is perfect from the first tree, so its range was not widened."
+
 model:
   name: "microsoft/codebert-base"
   max_len: 512

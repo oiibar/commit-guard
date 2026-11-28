@@ -284,6 +284,24 @@ Acceptance criteria:
 - ✅ Same Semgrep rules: both read one `alerts_labeled.parquet` (Semgrep 1.183.0, rules `a5ad171`), hash checked against `labels_v1_manifest.json`
 - ✅ Same test set: `tests/test_baselines.py::test_same_rows_as_inputs_v0`, test `alert_id` hash in `results/baselines_b1_b2.json`
 
+### B3 results
+
+Test set, from the generated [B3 report](../../docs/06_ml/04_baselines/b3_report.md) (mean ± SD over the five seeds; B3-A reads the fix's changed lines and is an upper bound only; B3-M-nosize is B3-M without file length):
+
+| system | TP | FP | TN | FN | Recall | Precision | F1 | FPR | MCC | PR-AUC | threshold |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| B3-M | 206.8 | 1,936.0 | 1,511.0 | 3.2 | 0.985 ± 0.009 | 0.106 ± 0.032 | 0.189 ± 0.053 | 0.562 ± 0.216 | 0.208 ± 0.085 | 0.437 ± 0.028 | 0.202 ± 0.077 |
+| B3-M-nosize | 197.0 | 1,490.0 | 1,957.0 | 13.0 | 0.938 ± 0.019 | 0.117 ± 0.009 | 0.208 ± 0.014 | 0.432 ± 0.038 | 0.237 ± 0.018 | 0.331 ± 0.057 | 0.131 ± 0.149 |
+| B3-A | 210.0 | 0.0 | 3,447.0 | 0.0 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.531 ± 0.000 |
+
+- B3-A matches B4 exactly because "overlaps a deleted line" is the label rule (D.1).
+- B3-M passes the success rule on the seed mean but only on 3 of 5 seeds alone, and much of its signal is file length and fix size, which are properties of fix commits (report section 5).
+
+Acceptance criteria:
+- ✅ 3-5 seeded runs as mean ± SD: five seeds in `results/b3.json`, `tests/test_xgb.py::test_same_seed_gives_identical_scores_and_seeds_differ`
+- ✅ Same test set as B1/B2: test `alert_id` hash asserted equal to `baselines_b1_b2.json` in `models/xgb.py`
+- ✅ Hyperparameters tuned on validation only: `tune()` refuses test rows (`tests/test_xgb.py::test_tune_refuses_test_rows`), parameters frozen in `configs/main.yaml` before `--stage final`
+
 ## Metrics
 
 All metrics are computed per alert on the test set. TP is the positive class.

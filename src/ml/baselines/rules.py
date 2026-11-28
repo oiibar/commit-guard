@@ -21,6 +21,7 @@ for p in (ML_ROOT, ML_ROOT / "labeling"):
 import matplotlib.pyplot as plt
 import utils
 from eval.metrics import evaluate, success_check
+from labels import changed_old_lines
 from report import COLORS, INK, MUTED, pct, style, table
 
 STAGE = "[baselines/rules]"
@@ -45,6 +46,11 @@ def b1(df: pd.DataFrame) -> np.ndarray:
 
 def b2(df: pd.DataFrame) -> np.ndarray:
     return (~df.path.map(lambda p: bool(TEST_PAT.search(p)))).astype(int).values
+
+
+def b4(df: pd.DataFrame) -> np.ndarray:
+    return np.array([int(any(s <= d <= e for d in changed_old_lines(t)[0]))
+                     for t, s, e in zip(df["diff"].fillna(""), df.start_line, df.end_line)], dtype=int)
 
 
 SYSTEMS = {"B1": b1, "B2": b2}
