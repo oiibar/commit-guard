@@ -112,8 +112,8 @@ flowchart LR
 | 4 | Existing system comparison (5 systems, 8 criteria) | [Existing Systems Comparison](#existing-systems-comparison) | ✅ Done |
 | 5 | Technology comparison (5 decisions) | [Technology Stack & Comparison](#technology-stack--comparison) | ✅ Done |
 | 6 | Requirements (10 FR with MoSCoW priorities, 7 NFR) | [Requirements](#requirements), [Frontend Requirements](#frontend-requirements) | ✅ Done |
-| 7 | Architecture diagrams: component decomposition, use case, system context | [Chrome Extension Architecture](#chrome-extension-architecture), `docs/architecture/` | ✅ Done |
-| 8 | UX prototype: 11 screens and Figma | [`prototype/`](prototype/) | ✅ Done |
+| 7 | Architecture diagrams: component decomposition, use case, system context | [Chrome Extension Architecture](#chrome-extension-architecture), [`docs/04_architecture/`](docs/04_architecture/) | ✅ Done |
+| 8 | UX prototype: 11 screens and Figma | [`docs/05_prototype/`](docs/05_prototype/) | ✅ Done |
 | 9 | Verification & evaluation plan | [Verification & Evaluation Plan](#verification--evaluation-plan) | ✅ Done |
 | 10 | Project management & risks | This README, YouTrack | ✅ Done |
 | 11 | Supervisor feedback log | [Supervisor Feedback](#supervisor-feedback) | ✅ Done |
@@ -124,7 +124,7 @@ flowchart LR
 |---|---|---|
 | GitHub client: commit diff and metadata | `src/backend/fetch_diff.py` | ✅ Done |
 | Diff parser: line numbers added by a commit | `src/backend/diff_parser.py` | ✅ Done |
-| Unit tests for the diff parser | `tests/test_diff_parser.py` | ✅ Done (3 tests) |
+| Unit tests for the diff parser | `src/backend/tests/test_diff_parser.py` | ✅ Done (3 tests) |
 | FastAPI server with `/health` | `src/backend/main.py` | ✅ Done |
 | ML data preparation and labeling (CVEfixes) | `src/ml/` | 🟡 In progress |
 | `/analyze` endpoint, Semgrep runner, context extraction | `src/backend/` | ⬜ Planned |
@@ -178,7 +178,7 @@ The evaluation will report precision, recall, F1-score, false-positive measures,
 
 ## Literature Review
 
-*Source: `docs/articles/Commit_Guard_Literature_Synthesis_Review.pdf` (20 sources, November 2026). Sources fall into six topics: (A) learning to triage static-analysis alerts, (B) commit context as a security signal, (C) datasets and label quality, (D) learning-based vulnerability detectors, (E) static analysis in practice, (F) foundations: CodeBERT, baselines, metrics.*
+*Source: `docs/03_literature/Commit_Guard_Literature_Synthesis_Review.pdf` (20 sources, November 2026). Sources fall into six topics: (A) learning to triage static-analysis alerts, (B) commit context as a security signal, (C) datasets and label quality, (D) learning-based vulnerability detectors, (E) static analysis in practice, (F) foundations: CodeBERT, baselines, metrics.*
 
 ### What the Literature Shows
 
@@ -440,7 +440,7 @@ Each decision below is linked to our requirements.
 This document describes the proposed architecture of the Commit Guard Chrome/Edge extension. The extension identifies supported GitHub commit or pull-request pages, lets users request an analysis, and presents security findings returned by the backend. Vulnerability scanning and ML classification are performed by backend services, not in the browser.
 
 ### Architecture Overview
-<img src="docs/architecture/chrome-extension-architecture.png" width="600" height="700" alt="">
+<img src="docs/04_architecture/chrome-extension-architecture.png" width="600" height="700" alt="">
 
 ### Component Responsibilities
 |Component|Responsibility| Boundary|
@@ -461,7 +461,7 @@ This document describes the proposed architecture of the Commit Guard Chrome/Edg
 7. The extension displays the overall risk level and available findings, explanations, and statuses.
 8. On failure, the extension shows a recoverable error and offers retry where appropriate.
 
-<img src="docs/architecture/chrome-extension-sequence.png" width="800" height="400" alt="">
+<img src="docs/04_architecture/chrome-extension-sequence.png" width="800" height="400" alt="">
 
 ### Interface Contracts (Proposed)
 Before writing the code, it is necessary to approve the final endpoint paths and data structure with the backend developer. Conceptually, the request can transmit the repository owner and name (repository_owner, repository_name), the commit hash (commit_sha), or the PR identifier (if pull request analysis is supported). The API response may include analysis_id, status, risk_level, and a list of found issues (findings) containing the location, criticality, description, and confidence level of the model.
@@ -555,17 +555,18 @@ Dependencies: data preparation starts after research and requirements; ML develo
 ```
 commit-guard/
 ├── README.md                     # Project overview (this file)
-├── docs/
-│   ├── architecture/             # Chrome extension architecture and sequence diagrams (PNG)
-│   └── ...                       # Paper drafts, reports and article notes
-├── prototype/
-│   ├── README.md                 # Screen descriptions and Figma link
-│   └── designs/                  # 11 UI screens (PNG)
-├── src/
-│   ├── backend/                  # FastAPI app, GitHub client, diff parser
-│   ├── extension/                # Browser extension (planned)
-│   └── ml/                       # Data preparation, labeling, configs, metrics, notebooks
-└── tests/                        # pytest unit tests
+├── docs/                         # All documentation, see docs/README.md
+│   ├── 01_project/               # Project description, grading criteria
+│   ├── 02_thesis/                # Thesis draft, presentation, thesis figures
+│   ├── 03_literature/            # Literature review and cited papers
+│   ├── 04_architecture/          # Chrome extension architecture and diagrams
+│   ├── 05_prototype/             # 11 UI screens and their description
+│   ├── 06_ml/                    # ML roadmap, data and labeling reports, figures
+│   └── 07_prompts/               # Prompts for the ML stages
+└── src/
+    ├── backend/                  # FastAPI app, GitHub client, diff parser, tests/
+    ├── extension/                # Browser extension (planned)
+    └── ml/                       # Data preparation, labeling, configs, metrics, notebooks, tests/
 ```
 
 ##  Project Tracking & External Links
@@ -602,11 +603,13 @@ pip install -r src/backend/requirements.txt
 
 ### 3. Running Automated Tests
 
+Backend tests:
+
 ```bash
-python -m pytest
+python -m pytest src/backend/tests
 ```
 
-Expected result: `3 passed`.
+Expected result: `3 passed`. Details are in `src/backend/README.md`. The ML tests live in `src/ml/tests` and need `src/ml/requirements.txt`.
 
 ### 4. Fetching the Changes of a Commit
 

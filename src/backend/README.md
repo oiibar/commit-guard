@@ -12,6 +12,7 @@ Right now only the first steps are done: getting the commit from GitHub, finding
 | `diff_parser.py` | Reads a patch and returns the line numbers added by the commit (from the `@@ -a,b +c,d @@` headers) | Done |
 | `main.py` | FastAPI app with the `/health` endpoint | Done |
 | `requirements.txt` | Libraries for the backend | Done |
+| `tests/` | pytest unit tests for the backend | Done (3 tests) |
 
 ## Why we need the added lines
 
@@ -44,6 +45,31 @@ uvicorn main:app --reload
 ```
 
 Open http://127.0.0.1:8000/health, the answer is `{"status": "ok"}`. API docs are at http://127.0.0.1:8000/docs
+
+## Tests
+
+Unit tests for the backend are in `tests/` and use pytest. They do not call the GitHub API, so they work without internet and without a token
+
+From the root of the repository:
+
+```bash
+pip install -r src/backend/requirements.txt
+python -m pytest src/backend/tests
+```
+
+Expected result: `3 passed`. Add `-v` to see the name of each test
+
+`tests/test_diff_parser.py` checks `added_lines()` from `diff_parser.py`:
+
+| Test | Patch | Expected |
+|---|---|---|
+| `test_added_lines_with_deletion` | one unchanged line, one deleted, two added, one unchanged (`@@ -10,3 +10,4 @@`) | `[11, 12]` |
+| `test_new_file_single_line` | new file with one line (`@@ -0,0 +1 @@`) | `[1]` |
+| `test_only_deletion_returns_empty_list` | only a deleted line | `[]` |
+
+- The test file adds `src/backend` to `sys.path`, so `diff_parser` can be imported from any working directory
+- VS Code (Pylance) may show "Import could not be resolved" for this import. It is only an editor warning, the tests still run
+- New tests are added together with new backend files (for example, for the Semgrep output parser and the context extractor)
 
 ## Endpoints
 
