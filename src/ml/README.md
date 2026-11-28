@@ -266,6 +266,24 @@ learned from data (rule frequency, vocabulary, scaling) is fitted on train only.
 | Proposed | Semgrep + CodeBERT | Fine-tuned CodeBERT with commit context |
 | Ablation | CodeBERT without context | Same model with the alert code only, to show whether context helps |
 
+### Baseline results
+
+Test set, from the generated [baseline report](../../docs/06_ml/04_baselines/baseline_report.md) (mean ± SD over the five seeds):
+
+| system | TP | FP | TN | FN | Recall | Precision | F1 | FPR | MCC | PR-AUC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B1 | 210 | 3,447 | 0 | 0 | 1.000 ± 0.000 | 0.057 ± 0.000 | 0.109 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 | 0.057 ± 0.000 |
+| B2 | 210 | 3,426 | 21 | 0 | 1.000 ± 0.000 | 0.058 ± 0.000 | 0.109 ± 0.000 | 0.994 ± 0.000 | 0.019 ± 0.000 | 0.058 ± 0.000 |
+
+- PR-AUC for B1 and B2 uses the 0/1 keep decision as the score, so B1's PR-AUC equals the test TP share.
+- B2 hides 21 test alerts, none of them TP, so it costs no recall; it lowers FPR by only 0.6% and fails the success rule.
+
+Acceptance criteria:
+- ✅ Recall, Precision, F1, FPR, MCC and PR-AUC reported for both systems: `eval/metrics.py`, `tests/test_metrics.py`, report section 2
+- ✅ Fixed seeds: five seeded runs asserted identical in `baselines/rules.py`, `tests/test_baselines.py::test_score_is_identical_over_seeds`
+- ✅ Same Semgrep rules: both read one `alerts_labeled.parquet` (Semgrep 1.183.0, rules `a5ad171`), hash checked against `labels_v1_manifest.json`
+- ✅ Same test set: `tests/test_baselines.py::test_same_rows_as_inputs_v0`, test `alert_id` hash in `results/baselines_b1_b2.json`
+
 ## Metrics
 
 All metrics are computed per alert on the test set. TP is the positive class.
