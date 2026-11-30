@@ -3,7 +3,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scanner import alerts_on_added_lines, clean_rule_id, files_to_scan, language_of
+import scanner
+from scanner import alerts_on_added_lines, clean_rule_id, files_to_scan, language_of, rule_configs
 
 FILES = [
     {"file": "app/db.py", "status": "modified", "added_lines": [11, 12], "has_patch": True},
@@ -70,3 +71,18 @@ def test_only_alerts_on_added_lines_are_kept():
         "language": "python",
     }
     assert alerts[1]["alert_id"] == "a2"
+
+
+def test_rule_configs_takes_only_needed_folders(tmp_path, monkeypatch):
+    # fake rules folder: one normal Java rule and one "generic" rule inside java/
+    (tmp_path / "python").mkdir()
+    (tmp_path / "java").mkdir()
+    (tmp_path / "java" / "normal.yaml").write_text("rules:\n- id: a\n  languages: [java]\n")
+    (tmp_path / "java" / "any.yaml").write_text("rules:\n- id: b\n  languages: [generic]\n")
+    monkeypatch.setattr(scanner, "RULES_DIR", tmp_path)
+    scanner.any_language_rule_files.cache_clear()
+
+    configs = rule_configs({"python"})
+    # the python folder, plus the generic rule file from java (it runs on every file)
+    assert configs == [tmp_path / "python", tmp_path / "java" / "any.yaml"]
+    scanner.any_language_rule_files.cache_clear()

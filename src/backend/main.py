@@ -1,4 +1,5 @@
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from fastapi import FastAPI, HTTPException
@@ -34,7 +35,14 @@ def analyze(request: AnalyzeRequest):
         commit = fetch_commit(owner, name, request.sha)
         files = changed_files(commit)
         targets = files_to_scan(files)
-        texts = {f["file"]: fetch_file(owner, name, commit["sha"], f["file"]) for f in targets}
+        paths = [f["file"] for f in targets]
+
+        def download(path):
+            return fetch_file(owner, name, commit["sha"], path)
+
+        # download up to 8 files at the same time instead of one by one
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            texts = dict(zip(paths, pool.map(download, paths)))
     except requests.HTTPError as error:
         code = error.response.status_code
         if code == 404:
