@@ -11,3 +11,5 @@ src/ml/**/__pycache__/
 src/ml/.ipynb_checkpoints/
 src/ml/**/.ipynb_checkpoints/
 src/ml/.pytest_cache/
+__pycache__/
+.pytest_cache/
