@@ -10,6 +10,14 @@ def fetch_commit(owner,repo,sha):
     return response.json()
 
 
+def fetch_file(owner, repo, sha, path):
+    # full text of one file as it is after the commit (bytes, so line numbers stay the same)
+    url = f"https://raw.githubusercontent.com/{owner}/{repo}/{sha}/{path}"
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
+    return response.content
+
+
 def main():
     if len(sys.argv)!=4:
         print("Usage: python fetch_diff.py <owner> <repo> <sha>")

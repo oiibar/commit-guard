@@ -11,5 +11,6 @@ src/ml/**/__pycache__/
 src/ml/.ipynb_checkpoints/
 src/ml/**/.ipynb_checkpoints/
 src/ml/.pytest_cache/
+src/backend/semgrep_rules/
 __pycache__/
 .pytest_cache/

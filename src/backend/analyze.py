@@ -16,11 +16,14 @@ def changed_files(commit):
     return result
 
 
-def analysis_result(repo, commit):
-    # the answer of POST /analyze (step 1: no Semgrep and no model yet)
+def analysis_result(repo, commit, files, alerts=None, semgrep_errors=0, timings=None):
+    # the answer of POST /analyze (step 2: Semgrep alerts on added lines, no model yet)
     return {
         "repo": repo,
         "sha": commit["sha"],
         "message": commit["commit"]["message"],
-        "files": changed_files(commit),
+        "files": files,
+        "alerts": alerts or [],
+        "semgrep_errors": semgrep_errors,
+        "timings": timings or {},
     }

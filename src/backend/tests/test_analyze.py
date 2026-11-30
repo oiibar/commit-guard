@@ -34,8 +34,9 @@ def test_file_without_patch_has_no_added_lines():
 
 
 def test_analysis_result_has_commit_info():
-    result = analysis_result("owner/name", FAKE_COMMIT)
+    result = analysis_result("owner/name", FAKE_COMMIT, changed_files(FAKE_COMMIT))
     assert result["repo"] == "owner/name"
     assert result["sha"] == "abc123"
     assert result["message"] == "Fix SQL injection in login"
     assert len(result["files"]) == 2
+    assert result["alerts"] == []
