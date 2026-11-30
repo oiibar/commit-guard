@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from analyze import analysis_result, changed_files
 from fetch_diff import fetch_commit, fetch_file
+from model import build_request, classify, risk_level
 from scanner import files_to_scan, scan_files
 
 app = FastAPI(title="Commit Guard API")
@@ -60,5 +61,14 @@ def analyze(request: AnalyzeRequest):
         raise HTTPException(status_code=500, detail=str(error))
     semgrep_s = time.perf_counter() - start
 
-    timings = {"github_s": round(github_s, 2), "semgrep_s": round(semgrep_s, 2)}
-    return analysis_result(request.repo, commit, files, alerts, semgrep_errors, timings)
+    # 3. model: TP (real) or FP (false alarm) for every alert, then the risk level
+    start = time.perf_counter()
+    try:
+        alerts, model_version, threshold = classify(build_request(request.repo, commit, alerts, texts))
+    except RuntimeError as error:
+        raise HTTPException(status_code=500, detail=str(error))
+    model_s = time.perf_counter() - start
+
+    timings = {"github_s": round(github_s, 2), "semgrep_s": round(semgrep_s, 2), "model_s": round(model_s, 2)}
+    return analysis_result(request.repo, commit, files, alerts, semgrep_errors, timings,
+                           risk_level(alerts), model_version, threshold)
