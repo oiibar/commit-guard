@@ -1,4 +1,4 @@
 requests
 fastapi
 uvicorn
-pytest
+pytestpyyaml
