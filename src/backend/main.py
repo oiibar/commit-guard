@@ -47,7 +47,11 @@ def analyze(request: AnalyzeRequest):
     except requests.HTTPError as error:
         code = error.response.status_code
         if code == 404:
-            raise HTTPException(status_code=404, detail="commit or file not found on GitHub")
+            raise HTTPException(status_code=404, detail="commit or file not found on GitHub (private repository? set GITHUB_TOKEN)")
+        if code == 401:
+            raise HTTPException(status_code=502, detail="GitHub token is invalid or expired, check GITHUB_TOKEN")
+        if code in (403, 429) and error.response.headers.get("X-RateLimit-Remaining") == "0":
+            raise HTTPException(status_code=429, detail="GitHub rate limit reached, set GITHUB_TOKEN or try later")
         raise HTTPException(status_code=502, detail=f"GitHub answered with error {code}")
     except requests.RequestException:
         raise HTTPException(status_code=502, detail="could not reach GitHub")
