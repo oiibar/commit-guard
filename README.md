@@ -124,10 +124,13 @@ flowchart LR
 |---|---|---|
 | GitHub client: commit diff and metadata | `src/backend/fetch_diff.py` | ✅ Done |
 | Diff parser: line numbers added by a commit | `src/backend/diff_parser.py` | ✅ Done |
-| Unit tests for the diff parser | `src/backend/tests/test_diff_parser.py` | ✅ Done (3 tests) |
 | FastAPI server with `/health` | `src/backend/main.py` | ✅ Done |
+| `POST /analyze`: commit, added lines, Semgrep alerts on added lines, timings | `src/backend/main.py`, `analyze.py`, `scanner.py` | ✅ Done |
+| Semgrep 1.183.0 with the same 641 security rules as the ML labeling | `src/backend/setup_rules.py` | ✅ Done |
+| Model call (dummy-0.1 until `src/ml/predict.py` exists) and risk level | `src/backend/model.py` | ✅ Done |
+| Backend unit tests | `src/backend/tests/` | ✅ Done (17 tests) |
 | ML data preparation and labeling (CVEfixes) | `src/ml/` | 🟡 In progress |
-| `/analyze` endpoint, Semgrep runner, context extraction | `src/backend/` | ⬜ Planned |
+| GitHub token for private repositories | `src/backend/` | ⬜ Planned |
 | Baselines B1–B3 and CodeBERT classifier | `src/ml/` | ⬜ Planned |
 | PostgreSQL storage and feedback saving | `src/backend/` | ⬜ Planned |
 | Browser extension | `src/extension/` | ⬜ Planned (UX prototype ready) |
@@ -564,7 +567,7 @@ commit-guard/
 │   ├── 06_ml/                    # ML roadmap, data and labeling reports, figures
 │   └── 07_prompts/               # Prompts for the ML stages
 └── src/
-    ├── backend/                  # FastAPI app, GitHub client, diff parser, tests/
+    ├── backend/                  # FastAPI app, GitHub client, diff parser, Semgrep runner, model call, tests/
     ├── extension/                # Browser extension (planned)
     └── ml/                       # Data preparation, labeling, configs, metrics, notebooks, tests/
 ```
@@ -609,7 +612,7 @@ Backend tests:
 python -m pytest src/backend/tests
 ```
 
-Expected result: `3 passed`. Details are in `src/backend/README.md`. The ML tests live in `src/ml/tests` and need `src/ml/requirements.txt`.
+Expected result: `17 passed`. Details are in `src/backend/README.md`. The ML tests live in `src/ml/tests` and need `src/ml/requirements.txt`.
 
 ### 4. Fetching the Changes of a Commit
 
@@ -629,6 +632,15 @@ uvicorn main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/health (expected response: `{"status": "ok"}`). Interactive API documentation is available at http://127.0.0.1:8000/docs
+
+`POST /analyze` also needs Semgrep and its rules (once):
+
+```bash
+python -m pipx install semgrep==1.183.0   # same version as the ML labeling
+python src/backend/setup_rules.py         # downloads the 641 security rules
+```
+
+Example request in `/docs`: `{"repo": "oiibar/commit-guard", "sha": "d6e2153"}`
 
 > Requests to the GitHub API without a token are limited to about 60 per hour. Never commit tokens or passwords: keep them in a local `.env` file, which is ignored by Git
 

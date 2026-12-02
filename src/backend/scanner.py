@@ -2,7 +2,10 @@ import json
 import shutil
 import subprocess
 import tempfile
+from functools import cache
 from pathlib import Path
+
+import yaml
 
 BACKEND = Path(__file__).resolve().parent
 RULES_DIR = BACKEND / "semgrep_rules"  # made by setup_rules.py
@@ -20,6 +23,18 @@ LANGUAGES = {
 }
 # copied libraries, skipped in training too (filters.vendored_patterns)
 VENDORED = [".min.js", "node_modules/", "vendor/", "third_party/"]
+
+# which rule folders can raise alerts on a file of each language
+# (JavaScript and TypeScript rules are mixed between the two folders)
+RULE_FOLDERS = {
+    "python": ["python"],
+    "javascript": ["javascript", "typescript"],
+    "typescript": ["javascript", "typescript"],
+    "java": ["java"],
+    "php": ["php"],
+}
+# rules with these "languages" run on every file, whatever its language
+ANY_LANGUAGE = {"generic", "regex"}
 
 
 def language_of(path):
@@ -87,12 +102,35 @@ def semgrep_command():
     raise RuntimeError("semgrep not found, install it: python -m pipx install semgrep==1.183.0")
 
 
-def run_semgrep(folder):
+@cache
+def any_language_rule_files():
+    # rule files that have generic/regex rules (30 of them); read once, then remembered
+    result = []
+    for f in sorted(RULES_DIR.rglob("*.yaml")):
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if any(ANY_LANGUAGE & {lang.lower() for lang in r.get("languages", [])} for r in doc["rules"]):
+            result.append(f)
+    return result
+
+
+def rule_configs(languages):
+    # only the rules that can fire on these languages -> Semgrep loads fewer rules and starts faster.
+    # Same rule files as in training, so the rule ids stay the same.
+    folders = sorted({folder for lang in languages for folder in RULE_FOLDERS[lang]})
+    configs = [RULES_DIR / folder for folder in folders]
+    for f in any_language_rule_files():
+        if f.relative_to(RULES_DIR).parts[0] not in folders:
+            configs.append(f)
+    return configs
+
+
+def run_semgrep(folder, languages):
     if not RULES_DIR.exists():
         raise RuntimeError("no Semgrep rules, run: python src/backend/setup_rules.py")
-    command = [
-        semgrep_command(), "scan",
-        "--config", str(RULES_DIR),
+    command = [semgrep_command(), "scan"]
+    for config in rule_configs(languages):
+        command += ["--config", str(config)]
+    command += [
         "--json", "--quiet",
         "--metrics=off", "--disable-version-check",
         "--no-git-ignore",  # scan every file we wrote
@@ -117,5 +155,6 @@ def scan_files(texts, files):
             target.write_bytes(data)
         # empty .semgrepignore: otherwise Semgrep skips folders like tests/ by default
         (Path(tmp) / ".semgrepignore").write_text("")
-        output = run_semgrep(tmp)
+        languages = {language_of(path) for path in texts}
+        output = run_semgrep(tmp, languages)
     return alerts_on_added_lines(output, files), len(output.get("errors", []))
