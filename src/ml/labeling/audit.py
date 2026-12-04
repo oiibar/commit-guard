@@ -1,4 +1,3 @@
-"""Audit of the heuristic labels: sample 100 alerts, merge LLM judgments, score error rate."""
 from __future__ import annotations
 
 import argparse

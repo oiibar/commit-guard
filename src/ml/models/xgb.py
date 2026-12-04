@@ -1,5 +1,3 @@
-"""Phase 6, Step 6.3: baseline B3, XGBoost on hand-made features. `--stage tune` searches parameters on train/val only;
-`--stage final` trains the frozen parameters under every seed and scores val and test, with B4 as a diagnostic."""
 from __future__ import annotations
 
 import argparse
@@ -18,11 +16,11 @@ for p in (ML_ROOT, ML_ROOT / "features", ML_ROOT / "labeling", ML_ROOT / "baseli
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import b3_report as report
+from eval import b3_report as report
 import handmade
 import rules
 import utils
-from eval.metrics import evaluate, success_check
+from eval.metrics import evaluate, pick_threshold, success_check
 
 STAGE = "[models/xgb]"
 PHASE = "04_baselines"
@@ -33,11 +31,6 @@ B3 = handmade.B3
 
 def log(msg: str) -> None:
     print(f"{STAGE} {msg}", flush=True)
-
-
-def pick_threshold(y_val, s_val, min_recall: float) -> float:
-    pos = np.sort(np.asarray(s_val)[np.asarray(y_val) == 1])
-    return float(pos[int(np.floor((1 - min_recall) * len(pos)))])
 
 
 def sample_trials(n: int, seed: int, space: dict) -> list[dict]:
@@ -90,7 +83,8 @@ def tune(df: pd.DataFrame, setting: str) -> tuple[pd.DataFrame, dict]:
                     "val_tp_share": float(yva.mean())}
 
 
-def run_seeds(df: pd.DataFrame, setting: str, params: dict, seeds: list[int], drop: tuple = ()) -> dict:
+def run_seeds(df: pd.DataFrame, setting: str, params: dict, seeds: list[int], drop: tuple = (), *,
+              name: str, scores: Path) -> dict:
     tr = df.split == "train"
     x = handmade.features(df, tr, setting).drop(columns=list(drop))
     m = {s: df.split == s for s in ("train", "val", "test")}
@@ -100,6 +94,9 @@ def run_seeds(df: pd.DataFrame, setting: str, params: dict, seeds: list[int], dr
         clf = fit(x[tr], df.y[tr], x[m["val"]], df.y[m["val"]], params, seed)
         s = {k: score(clf, x[v]) for k, v in m.items()}
         thr = pick_threshold(df.y[m["val"]], s["val"], B3["min_recall"])
+        for k in ("val", "test"):
+            pd.DataFrame({"alert_id": df.alert_id[m[k]].to_numpy(), "y": df.y[m[k]].to_numpy(),
+                          "score": s[k]}).to_parquet(scores / f"{name}_seed{seed}_{k}.parquet")
         runs.append({"seed": seed, "train_pr_auc": float(average_precision_score(df.y[tr], s["train"])),
                      "best_iteration": int(clf.best_iteration),
                      **{k: {**evaluate(df.y[m[k]], (s[k] >= thr).astype(int), s[k]), "threshold": thr}
@@ -160,9 +157,13 @@ def main(argv=None) -> None:
                                                                                    -df.code_lines[df.split == s])),
                         "largest_file_share": float(df.file_change_id[df.split == s].value_counts(normalize=True).iloc[0])}
                     for s in ("val", "test")}}
-    systems = {f"B3-{s}": run_seeds(df, s, B3["params"][s], cfg["seeds"]) for s in settings}
+    scores = results / "scores"
+    scores.mkdir(exist_ok=True)
+    systems = {f"B3-{s}": run_seeds(df, s, B3["params"][s], cfg["seeds"], name=f"B3-{s}", scores=scores)
+               for s in settings}
     if "M" in settings:
-        systems["B3-M-nosize"] = run_seeds(df, "M", B3["params"]["M"], cfg["seeds"], tuple(B3["ablation_drop"]))
+        systems["B3-M-nosize"] = run_seeds(df, "M", B3["params"]["M"], cfg["seeds"], tuple(B3["ablation_drop"]),
+                                           name="B3-M-nosize", scores=scores)
     for name, v in systems.items():
         v["success_check"] = success_check({k: v["summary"]["test"][k]["mean"] for k in ("fpr", "recall")},
                                            base["systems"]["B1"]["test"])
@@ -176,7 +177,7 @@ def main(argv=None) -> None:
            "tuning": json.loads((results / "b3_tuning.json").read_text(encoding="utf-8"))}
     (results / B3["results_file"]).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     report.figures(out, base, cfg)
-    report.write(out, base, pd.read_csv(results / B3["tuning_file"]), utils.docs_dir(PHASE) / "b3_report.md")
+    report.write(out, base, utils.docs_dir(PHASE) / "b3_report.md")
     log(f"wrote {results / B3['results_file']} and the B3 report")
 
 

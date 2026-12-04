@@ -44,7 +44,7 @@ def make_fixture(root: Path, n_per_label: int = 60) -> tuple[Path, Path]:
     ceil = {"commits_with_tp": 1, "commits_total": 2, "ceiling": 0.5}
     stats = {"n_alerts_raw": 2 * n_per_label + 1, "n_alerts": 2 * n_per_label, "label": lab,
              "long_line_dropped": {"alerts": 1, "files": 1, "label": {"TP": 1}, "per_language": {"php": 1}}, "label_spec": lab, "per_language": pl, "top_rules": {},
-             "cwe_match_tp": 5, "ceiling": {"overall": ceil, "per_language": {"php": ceil},
+             "cwe_match_tp": 5, "ceiling": {"overall": ceil, "per_language": {k: ceil for k in pl},
                                             "per_cwe_top15": {"CWE-79": ceil}},
              "crosscheck_sample": {}, "crosscheck_all": {"n": 10, "mismatches": 0, "rate": 0.0, "examples": []}}
     (interim / "labeling_stats.json").write_text(json.dumps(stats))
@@ -129,8 +129,8 @@ def test_score_waits_then_scores_and_report(tmp_path, monkeypatch):
 
     report.main([], interim=interim, docs=docs)
     md = (docs / "labeling_report.md").read_text(encoding="utf-8")
-    assert "Pending: waiting for rater judgments in docs/label_audit.csv." in md
-    assert report.CEILING_SENTENCE in md and "❌ 100-alert audit" in md and "✅ Pipeline" in md
+    assert "Label audit pending: waiting for rater judgments in docs/label_audit.csv." in md
+    assert report.CEILING_SENTENCE in md and "## Key findings" in md and len(md.splitlines()) <= 50
     assert (tmp_path / "figs" / "02_labeling" / "figures" / report.FIG17).exists()
 
     a = pd.read_csv(docs / "label_audit.csv", dtype=str, keep_default_na=False)
@@ -147,5 +147,5 @@ def test_score_waits_then_scores_and_report(tmp_path, monkeypatch):
 
     report.main([], interim=interim, docs=docs)
     md = (docs / "labeling_report.md").read_text(encoding="utf-8")
-    assert "Of 100 audited labels, 10 were judged wrong (10.0%, 95% CI 5.5%-17.4%)." in md
-    assert "✅ 100-alert audit" in md
+    assert "10 of 100 audited labels are wrong (10.0%, 95% CI 5.5%-17.4%)" in md
+    assert "kappa 1.00 (n=100)" in md

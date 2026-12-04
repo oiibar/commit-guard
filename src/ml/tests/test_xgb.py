@@ -13,6 +13,7 @@ for p in (ML_ROOT, ML_ROOT / "models"):
         sys.path.insert(0, str(p))
 
 import xgb
+from eval.metrics import pick_threshold
 
 SPACE = {"max_depth": [3, 8], "learning_rate": [0.03, 0.1], "min_child_weight": [1, 5],
          "subsample": [0.6, 1.0], "colsample_bytree": [0.6, 1.0]}
@@ -21,7 +22,7 @@ SPACE = {"max_depth": [3, 8], "learning_rate": [0.03, 0.1], "min_child_weight": 
 def test_pick_threshold_keeps_min_recall_on_val():
     y = np.array([1, 1, 1, 1, 0])
     s = np.array([0.9, 0.8, 0.7, 0.1, 0.5])
-    thr = xgb.pick_threshold(y, s, 0.75)
+    thr = pick_threshold(y, s, 0.75)
     assert thr == 0.7
     assert ((s >= thr) & (y == 1)).sum() / y.sum() >= 0.75
 
