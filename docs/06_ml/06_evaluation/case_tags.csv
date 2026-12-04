@@ -1,0 +1,56 @@
+alert_id,kind,cause,note
+4867,FN_union,large-file prior,"2,093-line controller; the redirect rule is mostly noise in MISP"
+6359,FN_union,tied with false alarms of the same rule in the same file,same score as four kept false alarms in normalization.js
+6360,FN_union,tied with false alarms of the same rule in the same file,same score as four kept false alarms in normalization.js
+19120,FN_union,large-file prior,"2,158-line file"
+23080,FN_union,large-file prior,"1,166-line file; language recorded as PHP for a .js file"
+21214,kept_FP_top,"small-file prior, unrelated alert","49 to 66 lines; the commit is about access control, the alert is XSS"
+20974,kept_FP_top,"small-file prior, unrelated alert","49 to 66 lines; the commit is about access control, the alert is XSS"
+21213,kept_FP_top,"small-file prior, unrelated alert","49 to 66 lines; the commit is about access control, the alert is XSS"
+22451,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+22450,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+22449,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+22443,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+19928,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+19927,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+19926,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+19922,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix; the line next to the alert is changed by the fix: possible label near-miss
+19921,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+19920,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+16563,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+16562,kept_FP_top,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+6169,kept_FP_random,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+26779,kept_FP_random,unrelated rule in a file touched by a security fix,"webhook URL fix, sanitisation alert"
+5906,kept_FP_random,"small-file prior, unrelated alert",43-line file
+22257,kept_FP_random,unrelated rule in a file touched by a security fix,"library update, weak-crypto alert"
+14480,kept_FP_random,same weakness class fixed elsewhere in the file,CyberChef; the commit fixes XSS in this operation: possible label near-miss
+22399,kept_FP_random,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+7945,kept_FP_random,same weakness class fixed elsewhere in the file,DRF template tags; another mark_safe call in the file is the fix
+2319,kept_FP_random,unrelated rule in a file touched by a security fix,"XSS fix, unserialize alert"
+22714,kept_FP_random,same weakness class fixed elsewhere in the file,CE-Phoenix admin page; the commit hardens the page parameter in this file
+3451,kept_FP_random,"small-file prior, unrelated alert","43-line file, refactor commit"
+20181,kept_FP_random,same weakness class fixed elsewhere in the file,MISP; XSS fix in the same file
+18229,kept_FP_random,unrelated rule in a file touched by a security fix,"CSRF fix, redirect alert"
+1604,kept_FP_random,unrelated rule in a file touched by a security fix,"XSS fix, unserialize alert"
+20688,kept_FP_random,unrelated rule in a file touched by a security fix,"prototype-access fix, dynamic-method alert: possible label near-miss"
+6886,kept_FP_random,same weakness class fixed elsewhere in the file,DRF template tags; another mark_safe call in the file is the fix
+6885,kept_FP_random,same weakness class fixed elsewhere in the file,DRF template tags; another mark_safe call in the file is the fix
+12672,kept_FP_random,same weakness class fixed elsewhere in the file,omero-web; XSS fix in the same file
+8033,kept_FP_random,unrelated rule in a file touched by a security fix,"shell sanitising fix, Object.assign alert"
+24040,kept_FP_random,unrelated rule in a file touched by a security fix,"avatar upload change, weak-crypto alert"
+13840,kept_FP_random,"small-file prior, unrelated alert","68-line file, CSRF fix"
+17211,kept_FP_random,unrelated rule in a file touched by a security fix,"release commit, jQuery alert"
+14956,kept_FP_random,unrelated rule in a file touched by a security fix,"POST enforcement fix, redirect alert"
+22126,kept_FP_random,unrelated rule in a file touched by a security fix,"server index fix, unlink alert"
+20249,kept_FP_random,unrelated rule in a file touched by a security fix,"prototype pollution fix, regexp alert"
+20658,kept_FP_random,unrelated rule in a file touched by a security fix,"CSRF fix, redirect alert"
+9617,kept_FP_random,same weakness class fixed elsewhere in the file,vditor; security fix in the same file
+14330,kept_FP_random,unrelated rule in a file touched by a security fix,"ACL fix, redirect alert"
+17248,kept_FP_random,unrelated rule in a file touched by a security fix,"release commit, jQuery alert"
+16723,kept_FP_random,same weakness class fixed elsewhere in the file,"roxy-wi options.py; the commit adds input checks, the alert is another system call"
+16676,kept_FP_random,same weakness class fixed elsewhere in the file,"roxy-wi options.py; the commit adds input checks, the alert is another system call"
+16675,kept_FP_random,same weakness class fixed elsewhere in the file,"roxy-wi options.py; the commit adds input checks, the alert is another system call"
+6435,kept_FP_random,same weakness class fixed elsewhere in the file,normalization.js; same rule and score as the real alert on line 85
+6417,kept_FP_random,same weakness class fixed elsewhere in the file,normalization.js; same rule and score as the real alert on line 85
+6409,kept_FP_random,same weakness class fixed elsewhere in the file,normalization.js; same rule and score as the real alert on line 85
+6396,kept_FP_random,same weakness class fixed elsewhere in the file,normalization.js; same rule and score as the real alert on line 85

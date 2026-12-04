@@ -564,8 +564,7 @@ commit-guard/
 │   ├── 03_literature/            # Literature review and cited papers
 │   ├── 04_architecture/          # Chrome extension architecture and diagrams
 │   ├── 05_prototype/             # 11 UI screens and their description
-│   ├── 06_ml/                    # ML roadmap, data and labeling reports, figures
-│   └── 07_prompts/               # Prompts for the ML stages
+│   └── 06_ml/                    # ML roadmap, data and labeling reports, figures
 └── src/
     ├── backend/                  # FastAPI app, GitHub client, diff parser, Semgrep runner, model call, tests/
     ├── extension/                # Browser extension (planned)

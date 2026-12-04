@@ -44,6 +44,7 @@ context:
 inputs:
   variants: ["V0", "V1", "V2", "V3"]
   headline: "V3"
+  build_len: 512
   budgets: {meta: 48, alert: 64, func: 190, diff: 130, msg: 50}
   clipped_parts: ["msg", "diff", "func"]
   safety: 4
@@ -129,8 +130,40 @@ b3:
 
 model:
   name: "microsoft/codebert-base"
-  max_len: 512
-  lr: 2.0e-5
+  max_len: 256
+  lr: 3.0e-5
   epochs: 4
   batch_size: 16
   threshold: 0.5
+  eval_batch_size: 64
+  cw_power: 1
+  frozen_note: "Frozen from the V3 tuning grid (val PR-AUC 0.212 at lr 3e-5, cw_power 1, len 256). The 512 check with the same settings reached val 0.170 at twice the GPU time, so max_len stays 256 for all variants. Shuffled-label V3 run: val 0.079 vs TP share 0.075."
+  patience: 2
+  warmup: 0.1
+  weight_decay: 0.01
+  tune_seed: 20
+  tune_max_len: 256
+  tune_grid: {lr: [1.0e-5, 2.0e-5, 3.0e-5, 5.0e-5], cw_power: [0, 0.5, 1, 1.5]}
+  tune_note: "First grid put the best point at cw_power 1, the upper edge, so cw_power 1.5 was added once at lr 2e-5 and 3e-5."
+  smoke: {limit: 64, max_len: 64, epochs: 30, lr: 5.0e-5}
+  control_seed: 20
+  save_variants: ["V3"]
+  imbalance_note: "Softened class weights (neg/pos) ** cw_power in the train loss only; val and test keep the real TP share. cw_power is tuned on V3."
+  final_dir: "results/models/V3_final_seed54"
+
+evaluation:
+  cb_seeds: [20, 54, 67]
+  cb_variants: ["V0", "V1", "V2", "V3", "control"]
+  bootstrap_n: 1000
+  bootstrap_seed: 20
+  recall_at: 0.95
+  seeds_note: "CodeBERT ran 3 seeds per variant (the plan said 5 for V3); seeds 89 and 44 were not run because the result was already clear."
+  latency:
+    variant: "V3"
+    threads: 4
+    batch: 16
+    warmup: 5
+    passes: 3
+    typical_max_changed_lines: 500
+    alert_bins: [1, 5, 20]
+    budget_median_s: 4

@@ -20,5 +20,11 @@
   "19_token_lengths.png": "Before clipping, 93.3% of inputs in the longest variant exceed 512 tokens; after per-part budgets at most 0.0% (V0) still do.",
   "20_pr_baselines.png": "On test, B1 sits at recall 1.000 / precision 0.057 and B2 at 1.000 / 0.058: the test-file rule barely moves the operating point.",
   "21_b3_feature_importance.png": "In B3-A, overlaps_change carries 78% of the gain (it is the label rule); in B3-M the top feature, code_lines, carries 41%.",
-  "22_pr_b3.png": "On test, B3-M keeps recall 0.985 at precision 0.106, against B1's 0.057; B3-A is a perfect step because it reads the label rule."
+  "22_pr_b3.png": "On test, B3-M keeps recall 0.985 at precision 0.106, against B1's 0.057; B3-A is a perfect step because it reads the label rule.",
+  "23_context_ablation.png": "Test PR-AUC of V0, V1 and V3 lies between 0.124 and 0.131, inside the seed SD, and the control scores 0.120; only V2, which leaks the label rule, is higher.",
+  "24_pr_test.png": "On test, B3-M holds precision well above B1's 0.057 at high recall; CB-V3 seed 54 stays much lower (PR-AUC 0.42 against 0.09).",
+  "25_fpr_vs_recall.png": "At recall 0.95, B3-M seed 54 shows FPR 0.23 on test and CB-V3 0.87; only B3-M reaches the shaded success region (FPR at most 0.7).",
+  "26_latency_by_alerts.png": "Median time grows from 0.4 s for one alert to 21 s above 20 alerts, and the largest commits pass the p95 limit.",
+  "27_reliability.png": "B3-M is overconfident: in its top bin the mean score is 0.82 and the observed TP share is 0.47. The CB-V3 curve does not follow its scores, so they are not a usable probability.",
+  "28_slices.png": "B3-M FPR runs from 0.36 to 1.00 across repositories and from 0.41 to 1.00 across languages; CB-V3 is near 1 almost everywhere."
 }

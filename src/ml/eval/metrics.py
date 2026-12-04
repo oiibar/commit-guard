@@ -1,6 +1,6 @@
-"""Phase 6, Step 6.1: the one evaluation harness every system is scored with. Positive class = 1 = TP."""
 from __future__ import annotations
 
+import numpy as np
 from sklearn.metrics import average_precision_score, confusion_matrix, matthews_corrcoef
 
 
@@ -19,3 +19,9 @@ def success_check(m_model: dict, m_b1: dict) -> dict:
     fpr_red = round((m_b1["fpr"] - m_model["fpr"]) / m_b1["fpr"], 9)
     rec_drop_pp = round((m_b1["recall"] - m_model["recall"]) * 100, 9)
     return dict(fpr_reduction=fpr_red, recall_drop_pp=rec_drop_pp, passed=bool(fpr_red >= 0.30 and rec_drop_pp <= 5.0))
+
+
+def pick_threshold(y_val, s_val, min_recall: float) -> float:
+    """Step 7.5: the largest threshold that keeps at least min_recall of the val TPs."""
+    pos = np.sort(np.asarray(s_val)[np.asarray(y_val) == 1])
+    return float(pos[int(np.floor((1 - min_recall) * len(pos)))])

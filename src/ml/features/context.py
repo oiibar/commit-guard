@@ -1,4 +1,3 @@
-"""Step 5.1: enclosing function of each alert in the pre-fix file (tree-sitter), with a line-window fallback."""
 from __future__ import annotations
 
 import argparse

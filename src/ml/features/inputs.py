@@ -1,4 +1,3 @@
-"""Steps 5.2-5.4: model input variants V0-V3, token lengths and truncation, the V3 leakage probe, and build_inputs()."""
 from __future__ import annotations
 
 import argparse
@@ -69,7 +68,7 @@ def clip(text: str, n: int) -> str:
 @cache
 def room() -> int:
     tags = sum(n_tokens(t) for t in ("[FUNC] ", " [DIFF] ", " [MSG] "))
-    return CFG["model"]["max_len"] - 4 - tags - IN["safety"]
+    return IN["build_len"] - 4 - tags - IN["safety"]
 
 
 def budgets(n_a: int) -> dict[str, int]:
@@ -248,7 +247,7 @@ def figure(totals: dict[str, np.ndarray], after: dict[str, np.ndarray], cfg: dic
     import matplotlib.pyplot as plt
     from report import GRID, INK, MUTED, style
 
-    cap, max_len = IN["hist_cap"], CFG["model"]["max_len"]
+    cap, max_len = IN["hist_cap"], IN["build_len"]
     fig, axes = plt.subplots(2, 2, figsize=(10, 6), sharex=True, facecolor="#fcfcfb")
     bins = np.linspace(0, cap, 65)
     for ax, (v, t) in zip(axes.flat, totals.items()):
@@ -284,7 +283,7 @@ def main(argv=None, interim: Path | None = None, processed: Path | None = None, 
     ok = np.array([fits(pair("V0", r.rule_id, r.language, r.message, r, "", "", r.start_line, r.end_line)[0])
                    for r in binary.itertuples()], dtype=bool)
     df, excluded = binary[ok].reset_index(drop=True), binary[~ok]
-    excluded.assign(reason=f"alert lines do not fit in {CFG['model']['max_len']} tokens")[
+    excluded.assign(reason=f"alert lines do not fit in {IN['build_len']} tokens")[
         ["alert_id", "split", "label", "language", "rule_id", "start_line", "end_line", "reason"]].to_csv(
         processed / "inputs_excluded.csv", index=False)
     assert len(df) + len(excluded) + (~full.label.isin(["TP", "FP"])).sum() == len(full)
@@ -297,11 +296,9 @@ def main(argv=None, interim: Path | None = None, processed: Path | None = None, 
         assert len(variants[v]) == len(df)
         variants[v].to_parquet(processed / f"inputs_{v}.parquet", index=False)
         after[v] = pair_lengths(variants[v])
-        log(f"{v}: wrote inputs_{v}.parquet, {(after[v] > CFG["model"]["max_len"]).mean():.2%} above max_len")
+        log(f"{v}: wrote inputs_{v}.parquet, {(after[v] > IN["build_len"]).mean():.2%} above max_len")
 
     parts = part_lengths(df)
-    parts["text_a"] = variants["V0"].text_a.map(n_tokens).to_numpy()
-    parts["pad_dropped"] = [not a.endswith(s) for a, s in zip(variants["V0"].text_a, df.alert_snippet)]
     full_a = pd.Series([n_tokens(f"{head(r.rule_id, r.language, r.message)} [ALERT] {r.alert_snippet}")
                         for r in df.itertuples()], index=df.index)
     v1 = full_a + 4 + n_tokens("[FUNC] ") + parts.func
@@ -309,7 +306,7 @@ def main(argv=None, interim: Path | None = None, processed: Path | None = None, 
     totals = {"V0": full_a + 2, "V1": v1, "V2": v1 + tail + parts["diff"] + parts.msg,
               "V3": v1 + tail + parts.diff_masked + parts.msg_masked}
     totals = {k: v.to_numpy() for k, v in totals.items()}
-    takeaway = figure(totals, after, CFG)
+    figure(totals, after, CFG)
 
     feats = pd.DataFrame({"diff_chars": parts.diff_masked_chars, "hunks_left": parts.hunks_left,
                           "diff_empty": (parts.diff_masked_chars == 0).astype(int),
@@ -318,127 +315,68 @@ def main(argv=None, interim: Path | None = None, processed: Path | None = None, 
     feats_v2 = pd.DataFrame({"diff_chars": df["diff"].str.len(), "hunks": df["diff"].str.count(r"(?m)^@@ "),
                              "msg_chars": df.msg.str.len()})
     pr = {"V3": probe(df, feats), "V2": probe(df, feats_v2)}
-    write_report(full, df, excluded, parts, totals, after, pr, takeaway, docs / "inputs_report.md")
+    write_report(full, df, excluded, totals, after, pr, docs / "inputs_report.md")
     log(f"wrote {docs / 'inputs_report.md'}")
 
 
-def write_report(full, df, excluded, parts, totals, after, pr, takeaway, out: Path) -> None:
+def write_report(full, df, excluded, totals, after, pr, out: Path) -> None:
     from report import pct, table
 
-    max_len = CFG["model"]["max_len"]
-    ccfg = CFG["context"]
-    template = full.path.str.lower().str.endswith(tuple(IN["template_ext"]))
-    cat = pd.Series(np.select([full.found, template, full.parse_error],
-                              ["function", "template file", "parse error"], "top-level"), index=full.index)
-    kinds = ["function", "top-level", "template file", "parse error"]
-    cov = pd.crosstab(full.language, cat, margins=True, margins_name="all", normalize="index")
-    src = full.found[~template].groupby(full.language[~template]).mean()
-    src["all"] = full.found[~template].mean()
-    n = full.language.value_counts()
-    cov_rows = [[i, f"{n.get(i, len(full)):,}", *(pct(cov.loc[i].get(c, 0.0)) for c in kinds), pct(src.get(i))]
-                for i in cov.index]
+    max_len, ccfg, hv = IN["build_len"], CFG["context"], IN["headline"]
+    found = full.found.groupby(full.language).mean()
+    top = (~full.found & ~full.parse_error
+           & ~full.path.str.lower().str.endswith(tuple(IN["template_ext"]))).groupby(full.language).mean()
+    low = found.idxmin()
 
-    over = lambda s, n: pct((s > n).mean())
-    snippet_cut = ((parts.text_a + 4) > max_len).mean()
-    eff = pd.DataFrame([budgets(n) for n in parts.text_a], index=parts.index)
-    clipped = lambda raw, k: [B[k], over(raw, B[k]), pct((eff[k] < B[k]).mean()), pct((raw > eff[k]).mean())]
-    trunc = [["rule + language + Semgrep message", B["meta"], over(parts.meta, B["meta"]), "-", "0.0% (never cut)"],
-             ["alert snippet (lines ±3)", B["alert"], over(parts.alert, B["alert"]), "-",
-              f"0.0% cut; {pct(parts.pad_dropped.mean())} keep only the alert lines (±3 dropped)"],
-             ["enclosing function", *clipped(parts.func, "func")],
-             ["diff, all hunks (V2)", *clipped(parts["diff"], "diff")],
-             ["diff, masked (V3)", *clipped(parts.diff_masked, "diff")],
-             ["commit message (V2)", *clipped(parts.msg, "msg")],
-             ["commit message, masked (V3)", *clipped(parts.msg_masked, "msg")]]
-    whole = [[v + (" (upper bound, leaks by design)" if v == "V2" else " (headline)" if v == IN["headline"] else ""),
-              f"{int(np.median(totals[v])):,}", pct((totals[v] > max_len).mean()), f"{int(np.median(after[v])):,}",
-              pct((after[v] > max_len).mean())] for v in totals]
+    def best(p):
+        return max((c for c in p if c not in ("base", "all")), key=lambda c: p[c])
 
     def prow(name, p):
-        cols = [c for c in p if c not in ("base", "all")]
-        return [[name, pct(p["base"]), f"{p['all']:.3f}", f"{p['all'] / p['base']:.2f}",
-                 ", ".join(f"{c} {p[c]:.3f}" for c in cols)]]
+        return [name, f"{p['all']:.3f}", f"`{best(p)}` {p[best(p)]:.3f}", f"{max(p['all'], p[best(p)]) / p['base']:.2f}"]
     p3 = pr["V3"]
-    carrier = max((c for c in p3 if c not in ("base", "all")), key=lambda c: p3[c])
-    worst = max(p3["all"], p3[carrier])
-    leak = worst / p3["base"] >= IN["probe_leak_ratio"]
-
+    leak = max(p3["all"], p3[best(p3)]) / p3["base"] >= IN["probe_leak_ratio"]
     md = f"""# Inputs report
 
-Generated by `features/context.py` and `features/inputs.py`; do not edit by hand.
+Generated by `features/inputs.py`. Raw numbers: `data/processed/inputs_V0.parquet` to `inputs_V3.parquet`, `inputs_excluded.csv`.
 
-## 1. Context extraction (Step 5.1)
+## Key findings
 
-The enclosing function of each alert is found with tree-sitter in the pre-fix file (`code_before`). One-line
-functions (small lambdas and arrows) are skipped, because they add nothing beyond the ±3-line alert snippet.
-If no function encloses the alert, a ±{ccfg['window']}-line window is used. Functions
-longer than {ccfg['max_func_lines']} lines are cut to ±{ccfg['long_func_window']} lines around the alert.
+- Each variant has {len(df):,} alerts ({(df.label == "TP").sum():,} TP). {len(excluded):,} alerts ({int((excluded.label == "TP").sum())} TP) are left out because their alert lines alone exceed {max_len} tokens.
+- Before clipping, {pct((totals[hv] > max_len).mean())} of {hv} inputs exceed {max_len} tokens. After clipping {pct((after[hv] > max_len).mean())} do, and no alert text is cut.
+- An enclosing function is found for {pct(full.found.mean())} of alerts (target 90%). {low} is lowest at {pct(found[low])}, because {pct(top[low])} of its alerts are in top-level code.
+- Leak check on {hv}: {"a leak remains" if leak else "no clear leak"}. Shape features of the input predict the label with a ratio of {max(p3["all"], p3[best(p3)]) / p3["base"]:.2f} to the val TP share, against a limit of {IN["probe_leak_ratio"]}.
 
-PHP uses `language_php` from `tree-sitter-php`, the grammar that parses PHP mixed with HTML; `language_php_only`
-expects pure PHP and turns every template file into a parse error.
+## Method
 
-{table(["language", "alerts", "function found", "top-level code", "template file", "parse error", "function found, source files"], cov_rows)}
+| variant | content | fix-commit information |
+|---|---|---|
+| V0 | rule, language, Semgrep message, alert lines ±{ccfg["snippet_pad"]} | none |
+| V1 | V0 + enclosing function | none |
+| V2 | V1 + full diff + commit message | yes (upper bound only) |
+| V3 | V1 + masked diff + masked message | masked |
 
-"Top-level code" means the file parsed but no function contains the alert. "Template file" means a JSP, Vue, HTML or
-EJS template ({", ".join(IN["template_ext"])}), which has no functions in the grammar's sense. "Parse error" means
-no function was found and the tree of a source file has an error node. All three use the line window. The last
-column leaves template files out. The roadmap target is 90%.
+- Function: tree-sitter on the pre-fix file. Without a function, a ±{ccfg["window"]}-line window is used. Functions over {ccfg["max_func_lines"]} lines are cut to ±{ccfg["long_func_window"]} lines around the alert.
+- Masking in V3: every diff hunk that overlaps the alert or the shown function (±{IN["mask_pad"]} lines) is dropped, and so is the hunk nearest to the alert. Hunk headers are removed. CVE and CWE ids are replaced.
+- Token budgets: {", ".join(f"{k} {v}" for k, v in B.items())}. The message is clipped first, then the diff, then the function.
+- Leak check: a logistic regression on shape features only (lengths, hunk counts), fitted on train and scored on val.
 
-## 2. Input variants (Step 5.2)
+## Results
 
-| Variant | text_a | text_b | Fix-commit information |
-|---|---|---|---|
-| V0 | rule, language, Semgrep message, alert lines ±3 | empty | none |
-| V1 | as V0 | `[FUNC]` enclosing function (pre-fix) | none |
-| V2 | as V0 | V1 + `[DIFF]` full file diff + `[MSG]` commit message | yes, leaks by design (upper bound only) |
-| V3 | as V0 | V1 + `[DIFF]` masked diff + `[MSG]` masked message | masked (headline) |
+{table(["variant", "median tokens before", f"above {max_len} before", "median tokens after"],
+       [[v, f"{int(np.median(totals[v])):,}", pct((totals[v] > max_len).mean()), f"{int(np.median(after[v])):,}"]
+        for v in after])}
 
-V3 drops every hunk whose old-file range overlaps the alert lines or the shown function text, widened by
-{IN["mask_pad"]} lines, and always drops the hunk nearest to the alert. It then removes all `@@` header lines and
-`\\ No newline` markers, so no line number is left. CVE and CWE ids in the diff and the message become `CVE-ID`
-and `CWE-ID`.
-Rows: {len(df):,} TP/FP alerts per variant ({(df.label == "TP").sum():,} TP). Left out: {int((~full.label.isin(["TP", "FP"])).sum()):,}
-AMBIGUOUS alerts, and {len(excluded):,} alerts ({int((excluded.label == "TP").sum()):,} TP; {", ".join(f"{k} {v}" for k, v in excluded.split.value_counts().items())})
-whose alert lines alone do not fit in {max_len} tokens together with the rule and message, so no input could show
-the whole alert. They are listed in `data/processed/inputs_excluded.csv` and are outside the model's scope; every
-system is evaluated on the same kept rows.
+{table(["leak check", "PR-AUC, all features", "best single feature", "ratio to val TP share"],
+       [prow(f"{hv} masked", p3), prow("V2 full diff", pr["V2"])])}
 
-## 3. Token lengths and truncation (Step 5.3)
+Val TP share: {p3["base"]:.3f}.
 
-Nominal budgets (CodeBERT, {max_len} tokens): {", ".join(f"{k} {v}" for k, v in B.items())}. `text_a` (rule,
-language, Semgrep message, alert snippet) is never clipped, so its real length is charged first. What is left after
-special tokens, tags and a {IN["safety"]}-token margin goes to the message, then the diff, then the function, each
-capped at its nominal budget. The same per-row budgets are used in V1, V2 and V3, so V1 is a prefix of V2 and V3
-and the variants differ only in the parts they add. When `text_a` alone does not fit, the ±3 context lines are
-dropped and only the alert lines are kept. `[FUNC]` replaces the snippet lines it would repeat with one `[ALERT]`
-marker line, and the function is clipped around that marker, so its budget is not spent twice on the same lines.
+![Token lengths](figures/{FIG19})
 
-{table(["part", "nominal budget", "above nominal budget", "budget reduced for row", "shortened after clipping"], trunc)}
+## Limits
 
-{table(["variant", "median tokens before", f"above {max_len} before", "median tokens after", f"above {max_len} after"], whole)}
-
-"Before" is the sum of the part lengths plus tags and special tokens. "After" is the real tokenizer length of the
-final pair. Rows whose alert is cut after clipping: {pct(snippet_cut)} (rows that could not fit are left out, see
-section 2).
-
-![token lengths](figures/{FIG19})
-
-{takeaway}
-
-## 4. Leakage probe on V3 (rule 7)
-
-A logistic regression trained on train, using only shape features of the input, scored on val. If the masked
-input leaks where the fix changed the file, these features alone would score above the val TP share.
-
-{table(["input", "val TP share", "PR-AUC", "ratio", "single features (PR-AUC)"], prow("V3 masked", p3) + prow("V2 full (reference)", pr["V2"]))}
-
-Result: {"residual leak" if leak else "no clear leak"} in V3. The best probe reaches PR-AUC {worst:.3f} against a val
-TP share of {p3["base"]:.3f} (ratio {worst / p3["base"]:.2f}, leak threshold {IN["probe_leak_ratio"]}); all features
-together reach {p3["all"]:.3f}, and the strongest single feature is `{carrier}` ({p3[carrier]:.3f}).
-
-The masked window is the alert lines joined with the function text shown in `[FUNC]`, widened by {IN["mask_pad"]}
-lines. The hunk nearest to the alert is always dropped as well, so an empty diff does not mean "the fix was here".
-`func_overlap` is the share of old-side diff lines that also appear in the shown function text.
+- Template files ({", ".join(IN["template_ext"][:3])} and similar) have no functions and use the line window.
+- The leak check uses {len(p3) - 2} shape features. It rules out simple leaks only.
 """
     out.write_text(md, encoding="utf-8", newline="\n")
 

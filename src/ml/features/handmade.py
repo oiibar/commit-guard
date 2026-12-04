@@ -1,4 +1,3 @@
-"""Phase 6, Step 6.3: hand-made features per alert for B3. Setting A sees the fix's changed lines, Setting M does not (D.1)."""
 from __future__ import annotations
 
 import re
