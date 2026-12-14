@@ -192,6 +192,11 @@ def main(argv=None, interim: Path | None = None, processed: Path | None = None, 
     results.mkdir(parents=True, exist_ok=True)
     df.to_csv(results / "latency.csv", index=False)
     summary = summarize(df, cold, load_s, hardware(L["threads"]))
+    old = results / "latency_summary.json"
+    if old.exists():  # keep the B3-M block written by eval/latency_b3.py
+        prev = json.loads(old.read_text(encoding="utf-8")).get("b3_m")
+        if isinstance(prev, dict):
+            summary["b3_m"] = prev
     (results / "latency_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     log(f"median {summary['all']['median_mean']:.2f} s, p95 {summary['all']['p95_mean']:.2f} s, "
         f"pass spread {summary['pass_median_rel_spread']:.1%}")

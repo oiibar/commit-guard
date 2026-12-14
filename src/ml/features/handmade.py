@@ -74,11 +74,13 @@ def fix_lines(diff: str, s: int, e: int) -> dict:
             "dist_to_change": min((max(0, c - e, s - c) for c in deleted | inserts), default=10 ** 6)}
 
 
-def features(df: pd.DataFrame, train_mask: pd.Series, setting: str) -> pd.DataFrame:
+def features(df: pd.DataFrame, train_mask: pd.Series, setting: str, rr: np.ndarray | None = None,
+             cats: dict | None = None) -> pd.DataFrame:
+    """rr and cats let a serving path pass the train-fitted rule rates and category lists instead of train rows."""
     snippet = df.alert_snippet.fillna("").str.lower()
     msg = df.msg.fillna("") if setting == "A" else df.msg.fillna("").map(mask_message)
     x = pd.DataFrame({
-        "rule_rate": target_encode(df, train_mask),
+        "rule_rate": target_encode(df, train_mask) if rr is None else rr,
         "language": df.language,
         "severity": df.severity,
         "cwe": df.cwe_rule.fillna("").str.extract(r"(CWE-\d+)", expand=False).fillna("none"),
@@ -104,7 +106,7 @@ def features(df: pd.DataFrame, train_mask: pd.Series, setting: str) -> pd.DataFr
         d = [fix_lines(t, s, e) for t, s, e in zip(df["diff"].fillna(""), df.start_line, df.end_line)]
         x = pd.concat([x, pd.DataFrame(d, index=df.index)], axis=1)
     for c in CATS:
-        x[c] = pd.Categorical(x[c], categories=sorted(x.loc[train_mask, c].unique()))
+        x[c] = pd.Categorical(x[c], categories=cats[c] if cats else sorted(x.loc[train_mask, c].unique()))
     check(x, setting)
     return x
 

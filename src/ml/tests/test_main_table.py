@@ -118,7 +118,7 @@ def test_b1_rows_keep_everything(run):
 def test_bootstrap_has_one_row_per_system_and_metric(run):
     root, cfg, _ = run
     b = pd.read_csv(root / "bootstrap.csv")
-    assert len(b) == 11 * len(mt.BOOT) and b.groupby("system").size().eq(len(mt.BOOT)).all()
+    assert len(b) == 13 * len(mt.BOOT) and b.groupby("system").size().eq(len(mt.BOOT)).all()
     assert (b.n_boot == cfg["evaluation"]["bootstrap_n"]).all()
     ok = b.dropna(subset=["ci_low"])
     assert set(b.system) - set(ok.system) == set() and (b.system[b.ci_low.isna()] == "B4").all()

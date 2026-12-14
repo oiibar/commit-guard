@@ -107,6 +107,6 @@ Test, mean ± SD over {n} seeds.
 
 - The largest file holds {pct(fs['test']['largest_file_share'])} of test alerts, so the test numbers rest on few files.
 - Much of B3-M is a property of fix commits and may not hold on ordinary commits.
-- B3-M latency is not measured.
+- B3-M latency is measured by `eval/latency_b3.py`; see `docs/06_ml/06_evaluation/latency.md`.
 """
     path.write_text(md, encoding="utf-8", newline="\n")
