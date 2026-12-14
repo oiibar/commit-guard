@@ -69,6 +69,7 @@ def test_only_alerts_on_added_lines_are_kept():
         "severity": "ERROR",
         "message": "Possible SQL injection",
         "language": "python",
+        "cwe": None,
     }
     assert alerts[1]["alert_id"] == "a2"
 

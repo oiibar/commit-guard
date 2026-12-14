@@ -423,6 +423,7 @@ The ML component returns only a label and a confidence per alert. The backend co
 | `alerts[].severity` | string | Semgrep severity (INFO, WARNING, ERROR) |
 | `alerts[].message` | string | Semgrep message |
 | `alerts[].language` | string | For example `python` |
+| `alerts[].cwe` | string or list | Optional. Semgrep rule metadata `cwe`, used by the XGBoost model |
 | `files` | object | File path to file text. The backend may send only the needed parts instead of full files |
 
 ### Response
@@ -441,7 +442,7 @@ Same order and same `alert_id` values as in the request.
 
 | Field | Type | Description |
 |---|---|---|
-| `model_version` | string | Which model answered, for example `dummy-0.1`, later `codebert-ctx-<date>` |
+| `model_version` | string | Which model answered, `b3-m-xgb-seed54` (XGBoost, `src/ml/predict.py`), or `dummy-0.1` when that file is missing |
 | `threshold` | float | Decision threshold used |
 | `predictions[].label` | `"TP"` or `"FP"` | `TP` = real alert, keep it. `FP` = false alarm |
 | `predictions[].confidence` | float 0 to 1 | The model's score that the alert is real. `label` is `TP` when it is at least `threshold` |
