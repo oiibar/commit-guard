@@ -24,6 +24,7 @@ METRICS = ["tp", "fp", "tn", "fn", "recall", "precision", "f1", "fpr", "mcc", "p
 BOOT = ["recall", "fpr", "pr_auc", "precision"]
 RULES = {"B1": rules.b1, "B2": rules.b2, "B4": rules.b4}
 B3_SYSTEMS = ["B3-M", "B3-M-nosize", "B3-A"]
+SINGLE = ["B5-rule", "B6-size"]  # baselines/single_feature.py, deterministic, one run named seed 0
 UPPER = {"CB-V2", "B3-A", "B4"}
 ABLATION = ["CB-V0", "CB-V1", "CB-V2", "CB-V3", "CB-control", "B3-M", "B3-A"]
 SLICED = ["B3-M", "CB-V3"]
@@ -49,7 +50,7 @@ def read_scores(path: Path) -> pd.DataFrame:
 def scored_systems(cfg: dict) -> dict[str, tuple[str, list[int]]]:
     ev = cfg["evaluation"]
     return {**{f"CB-{v}": (f"{v}_final", ev["cb_seeds"]) for v in ev["cb_variants"]},
-            **{s: (s, cfg["seeds"]) for s in B3_SYSTEMS}}
+            **{s: (s, cfg["seeds"]) for s in B3_SYSTEMS}, **{s: (s, [0]) for s in SINGLE}}
 
 
 def load_frame(interim: Path, processed: Path) -> pd.DataFrame:
@@ -243,6 +244,12 @@ def main(argv=None, frame: pd.DataFrame | None = None, results: Path | None = No
     file_pr = b3["file_size"]["test"]["pr_auc_smaller_file_first"]
     lp = results / "latency_summary.json"
     lat = {f"CB-{ev['latency']['variant']}": json.loads(lp.read_text(encoding="utf-8"))} if lp.exists() else {}
+    b3l = next(iter(lat.values()), {}).get("b3_m")
+    if isinstance(b3l, dict):  # eval/latency_b3.py, in ms; same limits as CodeBERT
+        nfr = next(iter(lat.values()))["nfr"]
+        med, p95 = b3l["median_ms"] / 1e3, b3l["p95_ms"] / 1e3
+        lat["B3-M"] = {"all": {"median_mean": med, "p95_mean": p95},
+                       "nfr": {"median_ok": med <= nfr["median_s"], "p95_ok": p95 <= nfr["p95_s"]}}
     write_json(results / "success_verdict.json",
                {"baseline_B1_test": b1["test"], "min_recall": min_recall, "recall_at": ev["recall_at"],
                 "systems": {name: verdict(name, seeds_df, b1["test"], op[name], b3m_pr, file_pr, lat.get(name))

@@ -33,4 +33,4 @@ Cold start takes 3.19 s and loading the model takes 6.12 s.
 
 ## Limits
 
-- B3-M latency: not measured: no serving path yet. Semgrep time: not measured: CLI present (1.183.0) but no benchmark wired.
+- B3-M latency: median 58 ms, p95 184 ms per commit over 223 test commits (15.5 ms per alert; per commit: context extraction + 31 features + predict_proba; excludes GitHub fetch and Semgrep). Semgrep time: not measured: CLI present (1.183.0) but no benchmark wired.
