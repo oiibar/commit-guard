@@ -43,7 +43,7 @@ The model is trained on alerts from Semgrep 1.183.0 with the `semgrep-rules` com
 
 ## The model
 
-`model.py` calls `predict(request)` with the request format agreed with the ML side (`docs/06_ml/00_plan/Commit_Guard_ML_Backend_Integration.pdf`, section 3). Until `src/ml/predict.py` exists, a dummy (`dummy-0.1`) marks every alert as TP with confidence 1.0, the same as baseline B1. When `src/ml/predict.py` is added, the server uses it automatically, no backend change needed
+`model.py` calls `predict(request)` with the request format agreed with the ML side (`docs/06_ml/00_plan/Commit_Guard_ML_Backend_Integration.pdf`, section 3). `src/ml/predict.py` answers with the final XGBoost model (`b3-m-xgb-seed54`). If that file is missing, a dummy (`dummy-0.1`) marks every alert as TP with confidence 1.0, the same as baseline B1. How to connect, fields, threshold and limits: [docs/04_architecture/ml-backend-integration.md](../../docs/04_architecture/ml-backend-integration.md)
 
 Risk level (only alerts labeled TP count): any `ERROR` -> High, any `WARNING` -> Medium, otherwise Low. This rule is a first proposal and can be changed by the team
 

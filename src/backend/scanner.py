@@ -88,6 +88,7 @@ def alerts_on_added_lines(semgrep_output, files):
             "severity": r["extra"].get("severity", "INFO"),
             "message": r["extra"].get("message", ""),
             "language": language_of(path),
+            "cwe": (r["extra"].get("metadata") or {}).get("cwe"),  # the ML model uses the rule's CWE
         })
     return alerts
 
