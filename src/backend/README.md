@@ -1,6 +1,6 @@
 # Backend
 
-FastAPI server of Commit Guard. It receives the repository and commit SHA from the browser extension, fetches the commit from the GitHub API, runs Semgrep on the changed files, asks the ML model which alerts are real and returns the risk level and the alerts
+FastAPI server of Commit Guard. It receives the repository and commit SHA from the browser extension, fetches the commit from the GitHub API, runs Semgrep on the changed files, asks the ML model which alerts are real, saves the result in PostgreSQL and returns the risk level and the alerts
 
 ## How `POST /analyze` works
 
@@ -12,13 +12,14 @@ repo + sha
   -> Semgrep on these files, keep alerts on added lines        (scanner.py)
   -> model: TP (real) or FP (false alarm) for every alert      (model.py)
   -> risk level Low / Medium / High                            (model.py)
+  -> save the analysis and its alerts in the database          (storage.py)
 ```
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `main.py` | FastAPI app: `GET /health` and `POST /analyze`; measures the time of each part |
+| `main.py` | FastAPI app: `GET /health`, `POST /analyze`, history and feedback endpoints; measures the time of each part |
 | `fetch_diff.py` | GitHub REST API: `fetch_commit` (message, files, patches) and `fetch_file` (full text of a file after the commit) |
 | `diff_parser.py` | Reads a patch and returns the line numbers added by the commit (from the `@@ -a,b +c,d @@` headers) |
 | `analyze.py` | Builds the list of changed files with their added lines and the final answer |
@@ -26,7 +27,12 @@ repo + sha
 | `setup_rules.py` | Downloads the Semgrep rules used by the ML side and keeps the security rules (run once) |
 | `model.py` | Builds the request for the model, calls it, adds label and confidence to each alert, computes the risk level |
 | `demo_scan.py` | Quick check without GitHub: Semgrep, model and risk level on a small vulnerable file |
-| `tests/` | pytest unit tests (17), no internet and no Semgrep needed |
+| `db.py` | Database connection: reads `DATABASE_URL`, creates the SQLAlchemy engine and one session per request (`get_db`) |
+| `models.py` | SQLAlchemy tables: `analyses`, `alerts`, `feedback` |
+| `storage.py` | All database queries: save an analysis, history, one analysis, set and delete feedback |
+| `migrations/`, `alembic.ini` | Alembic migrations that create and update the tables |
+| `docker-compose.yml` | PostgreSQL 16 for local development |
+| `tests/` | pytest unit tests (25), no internet, no Semgrep and no PostgreSQL needed |
 
 ## Why we keep only alerts on added lines
 
@@ -59,10 +65,26 @@ python src/backend/setup_rules.py
 
 `setup_rules.py` should print `total: 641 rules`. The rules folder `src/backend/semgrep_rules/` is not committed (it is in `.gitignore`)
 
-Start the server:
+## Database
 
-```bash
+PostgreSQL stores every analysis, its alerts and the user's "False alarm" / "Correct" feedback (tables `analyses`, `alerts`, `feedback`). Docker Desktop must be running. From `src/backend`:
+
+```powershell
+docker compose up -d                       # PostgreSQL 16 on localhost:5433
+$env:DATABASE_URL = "postgresql://commitguard:commitguard@localhost:5433/commitguard"
+alembic upgrade head                       # create or update the tables
+```
+
+Without `DATABASE_URL` the backend uses a local SQLite file `commit_guard.db` (not committed). After changing `models.py`: `alembic revision --autogenerate -m "what changed"`, then `alembic upgrade head`
+
+Port 5433 is used so it does not clash with a PostgreSQL installed directly on Windows (port 5432)
+
+## Start the server
+
+```powershell
 cd src/backend
+$env:DATABASE_URL = "postgresql://commitguard:commitguard@localhost:5433/commitguard"
+$env:GITHUB_TOKEN = "your token"           # optional, raises the GitHub limit; never commit it
 uvicorn main:app --reload
 ```
 
@@ -80,14 +102,16 @@ Get the changes of a commit in the terminal: `python src/backend/fetch_diff.py o
 
 | Field | Meaning |
 |---|---|
+| `analysis_id` | Id of the saved analysis (`null` if the database was not available) |
 | `risk_level` | Low / Medium / High |
-| `model_version`, `threshold` | Which model answered (`dummy-0.1` for now) and its decision threshold |
-| `alerts` | Semgrep alerts on added lines: `alert_id`, `rule_id`, `file`, `start_line`, `end_line`, `severity`, `message`, `language`, `label` (TP / FP), `confidence` |
+| `model_version`, `threshold` | Which model answered and its decision threshold |
+| `alerts` | Semgrep alerts on added lines: `id` (database id, send it to `POST /feedback`), `alert_id`, `rule_id`, `file`, `start_line`, `end_line`, `severity`, `message`, `language`, `cwe`, `label` (TP / FP), `confidence`, `feedback` |
 | `semgrep_errors` | Number of files Semgrep could not read |
 | `timings` | Seconds spent on GitHub, Semgrep and the model |
 | `files` | Every changed file with its status and added lines |
+| `created_at` | When the analysis was saved (UTC) |
 
-Errors: `400` wrong `repo` format, `404` commit or file not found on GitHub, `502` GitHub error or no connection, `500` Semgrep or model problem (the message says what to do)
+Errors: `400` wrong `repo` format, `404` commit or file not found on GitHub, `429` GitHub rate limit, `502` GitHub error, invalid token or no connection, `500` Semgrep or model problem (the message says what to do)
 
 ## Speed
 
@@ -99,14 +123,16 @@ On a Windows laptop Semgrep needs about 35-45 s even for a 4-line file, so almos
 python -m pytest src/backend/tests
 ```
 
-Expected result: `17 passed`. The tests use small fake GitHub answers and fake Semgrep output, so they work without internet and without Semgrep
+Expected result: `25 passed`. The tests use small fake GitHub answers, fake Semgrep output and an in-memory SQLite database, so they work without internet, Semgrep and PostgreSQL
 
 | File | What it checks |
 |---|---|
 | `test_diff_parser.py` | added line numbers from a patch |
 | `test_analyze.py` | changed files and the answer format |
+| `test_fetch_diff.py` | GitHub requests |
 | `test_scanner.py` | which files are scanned, rule ids, only alerts on added lines, which rule files are loaded |
 | `test_model.py` | request format, dummy model, wrong model answer is refused, risk level |
+| `test_storage.py` | analysis is saved, history newest first, feedback and undo, 404 and 422 errors |
 
 - VS Code (Pylance) may show "Import could not be resolved" for the imports in tests. It is only an editor warning, the tests still run
 
@@ -114,12 +140,14 @@ Expected result: `17 passed`. The tests use small fake GitHub answers and fake S
 
 | Method | Path | Answer | Status |
 |---|---|---|---|
-| GET | `/health` | `{"status": "ok"}` | Done |
-| POST | `/analyze` | Risk level and alerts for a commit | Done (dummy model) |
-| POST | `/feedback` | Save "False alarm" from the extension | Planned |
+| GET | `/health` | `{"status": "ok", "database": "ok"}` | Done |
+| POST | `/analyze` | Risk level and alerts for a commit, saved in the database | Done |
+| GET | `/analyses` | History, newest first (`limit`, `offset`, `repo`) | Done |
+| GET | `/analyses/{id}` | One saved analysis with its alerts and feedback | Done |
+| POST | `/feedback` | Save "False alarm" / "Correct" for an alert: `{"alert_id": <id>, "verdict": "false_alarm"}` | Done |
+| DELETE | `/feedback/{alert_id}` | Undo the feedback | Done |
 
 ## Next
 
 - GitHub token for private repositories (never written to logs)
-- PostgreSQL: save analyses and "False alarm" feedback
-- Replace the dummy with the real model when `src/ml/predict.py` is ready
+- Use the saved feedback to retrain the model

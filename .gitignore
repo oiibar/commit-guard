@@ -14,3 +14,4 @@ src/ml/.pytest_cache/
 src/backend/semgrep_rules/
 __pycache__/
 .pytest_cache/
+commit_guard.db
