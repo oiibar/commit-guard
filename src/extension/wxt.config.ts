@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
@@ -8,5 +7,6 @@ export default defineConfig({
     name: 'Commit Guard',
     description: 'Intelligent Git commit security analysis',
     permissions: ['activeTab'],
+    host_permissions: ['http://127.0.0.1:8000/*'],
   },
 });
