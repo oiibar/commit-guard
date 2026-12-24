@@ -1,0 +1,7 @@
+repo,sha,changed_lines,code_files,total_s,github_s,semgrep_s,model_s,alerts,risk_level,model_version,saved,error
+adeyosemanputra/pygoat,da0353e76ef2cf25094f50ec105a8953e4348100,488,1,34.86,1.11,33.64,0.07,5,High,b3-m-xgb-seed54,True,
+adeyosemanputra/pygoat,19b5f287480a643c6a269c7d2f318de8a54a08c9,169,25,38.09,2.33,35.7,0.04,2,High,b3-m-xgb-seed54,True,
+digininja/DVWA,38c136ef0336221f31529df7e9625a0863e73799,146,5,18.56,1.07,17.47,0.0,0,Low,b3-m-xgb-seed54,True,
+digininja/DVWA,bfd8463d5929add2bcacfb7eb3fded4f9132fa9a,344,9,20.14,1.66,18.47,0.0,0,Low,b3-m-xgb-seed54,True,
+digininja/DVWA,c2d7c6f98ed917fc4e8bef6f809b408f8a39bfa5,460,10,20.47,1.59,18.87,0.0,0,Low,b3-m-xgb-seed54,True,
+WebGoat/WebGoat,2d57cc9d55056378467b4e9d4d4ffe81b4f7a511,158,4,22.41,1.13,21.27,0.0,0,Low,b3-m-xgb-seed54,True,

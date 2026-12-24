@@ -1,0 +1,22 @@
+{
+  "commits": 24,
+  "failed": 0,
+  "saved": 24,
+  "alerts": 0,
+  "commits_with_alerts": 0,
+  "median_s": 31.77,
+  "p95_s": 51.89,
+  "median_github_s": 1.17,
+  "median_semgrep_s": 30.63,
+  "median_model_s": 0.0,
+  "limit_median_s": 10.0,
+  "limit_p95_s": 30.0,
+  "median_pass": false,
+  "p95_pass": false,
+  "database": "sqlite",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.15.0"
+  }
+}
