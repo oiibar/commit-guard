@@ -6,7 +6,7 @@ export default defineConfig({
   manifest: {
     name: 'Commit Guard',
     description: 'Intelligent Git commit security analysis',
-    permissions: ['activeTab'],
+    permissions: ['activeTab', 'storage', 'clipboardWrite'],
     host_permissions: ['http://127.0.0.1:8000/*'],
   },
 });
