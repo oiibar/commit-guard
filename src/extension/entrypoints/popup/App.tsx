@@ -86,8 +86,15 @@ function App() {
           return;
         }
 
-        const [, owner, repository, sha] = match;
-
+        const owner = match[1];
+        const repository = match[2];
+        const sha = match[3];
+        
+        if (!owner || !repository || !sha) {
+          setError('Could not read commit information.');
+          return;
+        }
+        
         setCommit({
           repo: `${owner}/${repository}`,
           sha,
